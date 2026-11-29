@@ -492,7 +492,7 @@
 
       <section aria-labelledby="experiments">
         <h2 id="experiments">Evaluation on Multi-Turn Negotiation</h2>
-        <p>We evaluate IterPO across six multi-turn negotiation environments adapted from existing bargaining datasets: Craigslist, Ultimatum, Deal or No Deal, CaSiNo, Job Interview, and Alliance Negotiation. Both agents are initialized from Qwen2.5-7B-Instruct, with the negotiation partner held fixed. We query the partner only during deployment data collection (four rounds of 400 conversations each, with discount <span class="math-nowrap">${\gamma = 0.9}$)</span> and never during training.</p>
+        <p>We evaluate IterPO across six multi-turn negotiation environments adapted from existing bargaining datasets: Craigslist, Ultimatum, Deal or No Deal, CaSiNo, Job Interview, and Alliance Negotiation. Both agents are initialized from Qwen2.5-7B-Instruct, with the negotiation partner held fixed. We query the partner only during simulated rounds of “deployment”, rather than during training (four rounds of 400 conversations each, with discount <span class="math-nowrap">${\gamma = 0.9}$).</span></p>
 
         <figure class="paper-figure env-suite" aria-labelledby="env-suite-caption">
           <div class="environment-grid">
@@ -536,7 +536,7 @@
           <figcaption id="results-caption"><span class="figure-number">Performance across deployment rounds.</span> Expected discounted return on training scenarios across rounds <span class="math-nowrap">$0\text{–}4$</span> (mean $\pm$ 1 SE over three seeds). <a href="assets/composite_expected_return.pdf">Original figure (PDF)</a>.</figcaption>
         </figure>
 
-        <p>IterPO improves over the base policy in all six environments and achieves the highest held-out discounted return in five of the six (MT-KTO leads on CaSiNo). MT-SFT and MT-PPO stay close to the base policy, while MT-KTO and ArCHer perform better but still trail IterPO on all environments except CaSiNo. The single-turn ablation ST-GRPO <span class="math-nowrap">(${\gamma = 0}$,</span> which removes future-turn credit assignment) is within one standard error of IterPO on Craigslist, Ultimatum, and CaSiNo, but trails by 0.07 to 0.12 on Deal or No Deal, Job Interview, and Alliance.</p>
+        <p>We compare IterPO against multi-turn supervised fine-tuning on successful conversations (MT-SFT), multi-turn KTO and PPO (MT-KTO, MT-PPO), an offline hierarchical actor-critic method (ArCHer, along with an LLM-critic variant ArCHer-LC), and a myopic single-turn GRPO ablation (ST-GRPO, with <span class="math-nowrap">${\gamma = 0}$).</span> IterPO improves over the base policy in all six environments and achieves the highest held-out discounted return in five of the six. It outperforms ST-GRPO by 0.07 to 0.12 on Deal or No Deal, Job Interview, and Alliance, where multi-turn credit assignment matters most.</p>
 
         <figure class="paper-figure table-figure" aria-labelledby="table-caption">
           <figcaption id="table-caption" class="table-caption"><span class="figure-number">Held-out evaluation across all six environments.</span> Qwen2.5-7B-Instruct · best in-training checkpoint · 100 held-out scenarios per environment · mean $\pm$ one standard error across three seeds.</figcaption>
@@ -567,7 +567,7 @@
           </div>
         </figure>
 
-        <p>Although IterPO trains only on sparse terminal rewards, logged transcripts show that trained policies ask for the partner’s priorities earlier and propose complete agreements sooner across rounds. In multi-issue settings such as Deal or No Deal and Job Interview, they also reveal their own private valuations less often and trade concessions on lower-value items for gains on higher-value ones.</p>
+        <p>Below is a Round 4 transcript from Deal or No Deal in which the trained agent asks for its partner’s priorities and proposes a split that gives both sides high utility.</p>
 
         <figure class="paper-figure transcript-figure" aria-labelledby="transcript-caption">
           <div class="transcript-box">
