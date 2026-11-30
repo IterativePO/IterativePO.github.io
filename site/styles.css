@@ -1,12 +1,20 @@
 :root {
   color-scheme: light;
+  --bg: #ffffff;
   --ink: #242a30;
+  --ink-soft: #3b434c;
   --muted: #626b74;
   --line: #dce1e5;
   --line-soft: #eaeef2;
   --surface: #f7f9fa;
+  --card: #ffffff;
+  --code-bg: #f6f7f8;
+  --body-text: #3d4650;
   --blue: #285e8e;
   --blue-soft: #edf4fb;
+  --ours-line: #c8dcef;
+  --obs-bg: #e9eff5;
+  --obs-border: #6b7d8f;
   --green: #1f7a54;
   /* Paper Figure 1 & Conceptual SVG palette */
   --panel: #ebebeb;
@@ -35,15 +43,36 @@
   font-synthesis: none;
 }
 
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #14181c;
+  --ink: #e7eaee;
+  --ink-soft: #c5ccd3;
+  --muted: #9aa3ad;
+  --line: #313a43;
+  --line-soft: #262d34;
+  --surface: #1c2228;
+  --card: #1c2228;
+  --code-bg: #1c2228;
+  --body-text: #c5ccd3;
+  --blue: #8eb7e0;
+  --blue-soft: #1a2c3d;
+  --ours-line: #2d4a63;
+  --obs-bg: #1a2834;
+  --obs-border: #3d5870;
+  --green: #7dcaa8;
+}
+
 * { box-sizing: border-box; }
 html {
   scroll-padding-top: 24px;
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
 }
+html { background: var(--bg); }
 body {
   margin: 0;
-  background: #fff;
+  background: var(--bg);
   color: var(--ink);
   font-size: 17px;
   line-height: 1.7;
@@ -69,7 +98,22 @@ p { margin: 0 0 20px; }
   margin-bottom: 0;
 }
 sup, sub { line-height: 0; }
-.skip-link { position: absolute; top: 8px; left: 16px; padding: 8px 12px; background: #fff; transform: translateY(-160%); }
+.skip-link { position: absolute; top: 8px; left: 16px; padding: 8px 12px; background: var(--bg); color: var(--ink); transform: translateY(-160%); }
+.theme-toggle {
+  position: fixed;
+  top: 16px;
+  right: 18px;
+  z-index: 5;
+  margin: 0;
+  padding: 6px 11px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--bg);
+  color: var(--muted);
+  font: 550 13px/1 var(--sans);
+  cursor: pointer;
+}
+.theme-toggle:hover { color: var(--ink); border-color: var(--muted); }
 .skip-link:focus { transform: none; }
 
 /* MathJax responsive & iOS Safari guardrails */
@@ -97,7 +141,7 @@ mjx-container:not([display="true"]) {
 
 .article-header { padding-bottom: 28px; margin-bottom: 34px; border-bottom: 1px solid var(--line-soft); }
 h1 { font-size: clamp(32px, 4.3vw, 44px); line-height: 1.18; letter-spacing: -1.4px; font-weight: 650; margin: 0 0 22px; }
-h1 span { display: block; font-size: 0.7em; line-height: 1.35; font-weight: 450; letter-spacing: -0.6px; margin-top: 7px; color: #3b434c; }
+h1 span { display: block; font-size: 0.7em; line-height: 1.35; font-weight: 450; letter-spacing: -0.6px; margin-top: 7px; color: var(--ink-soft); }
 .authors { font-size: 15px; line-height: 1.8; margin-bottom: 4px; }
 .authors sup { color: var(--muted); padding-left: 1px; }
 .author-break { display: none; }
@@ -223,8 +267,8 @@ figcaption { font-size: 14px; line-height: 1.6; color: var(--muted); margin-top:
 .observation-box {
   margin: 22px 0 26px;
   padding: 16px 22px 18px;
-  background: #e9eff5;
-  border: 1px solid #6b7d8f;
+  background: var(--obs-bg);
+  border: 1px solid var(--obs-border);
   border-radius: 0;
 }
 .observation-box p {
@@ -264,7 +308,7 @@ figcaption { font-size: 14px; line-height: 1.6; color: var(--muted); margin-top:
   display: flex;
   flex-direction: column;
   min-width: 0;
-  background: #fff;
+  background: var(--card);
   padding: 18px 20px 16px;
 }
 .env-card h3 {
@@ -276,7 +320,7 @@ figcaption { font-size: 14px; line-height: 1.6; color: var(--muted); margin-top:
 }
 .env-card p {
   margin: 0;
-  color: #3d4650;
+  color: var(--body-text);
   font-size: 13.5px;
   line-height: 1.5;
 }
@@ -284,7 +328,7 @@ figcaption { font-size: 14px; line-height: 1.6; color: var(--muted); margin-top:
 /* Real Paper Transcript Box */
 .transcript-box {
   border: 1px solid var(--line);
-  background: #fff;
+  background: var(--card);
 }
 .transcript-header {
   display: flex;
@@ -386,25 +430,41 @@ figcaption { font-size: 14px; line-height: 1.6; color: var(--muted); margin-top:
   padding-bottom: 10px;
 }
 .results-table tbody th { font-weight: 500; color: var(--ink); }
-.results-table tbody td { color: #3d4650; }
+.results-table tbody td { color: var(--body-text); }
 .results-table tbody tr + tr th,
 .results-table tbody tr + tr td { border-top: 1px solid var(--line-soft); }
 .results-table tbody tr.ours { background: var(--blue-soft); }
 .results-table tbody tr.ours th,
 .results-table tbody tr.ours td {
-  border-top: 1px solid #c8dcef;
+  border-top: 1px solid var(--ours-line);
   color: var(--ink);
   font-weight: 600;
 }
 .results-table .best-val { font-weight: 700; color: var(--ink); }
 
-pre { overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 0 0 17px; padding: 18px; background: #f6f7f8; border: 1px solid var(--line-soft); font-size: 12px; line-height: 1.65; tab-size: 2; }
+pre { overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 0 0 17px; padding: 18px; background: var(--code-bg); border: 1px solid var(--line-soft); color: var(--ink); font-size: 12px; line-height: 1.65; tab-size: 2; }
 code { font-family: var(--mono); }
+
+/* Diagrams keep the palette they were drawn in, on a light plate. */
+html[data-theme="dark"] .svg-scroll {
+  --ink: #242a30;
+  --muted: #626b74;
+  background: #f6f7f8;
+  border-radius: 8px;
+  padding: 12px 14px 8px;
+}
+html[data-theme="dark"] .paper-figure img {
+  background: #fff;
+  border-radius: 4px;
+}
+html[data-theme="dark"] mjx-container {
+  color: var(--ink);
+}
 footer { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding-top: 45px; color: var(--muted); font-size: 12px; }
 footer a { color: var(--muted); text-decoration: none; }
 
 @media (max-width: 720px) {
-  main { padding: 40px 24px 26px; }
+  main { padding: 58px 24px 26px; }
   .author-break { display: block; }
   .contribution { display: block; margin-left: 0; margin-top: 2px; }
   .environment-grid { grid-template-columns: 1fr; }
@@ -440,7 +500,7 @@ footer a { color: var(--muted); text-decoration: none; }
 
 @media (max-width: 520px) {
   body { font-size: 16px; line-height: 1.7; }
-  main { padding: 32px 21px 24px; }
+  main { padding: 56px 21px 24px; }
   h1 { letter-spacing: -.9px; }
   h1 span { font-size: 25px; line-height: 1.3; margin-top: 8px; }
   h2 { font-size: 23px; margin-top: 37px; }
@@ -459,7 +519,7 @@ footer a { color: var(--muted); text-decoration: none; }
 @media print {
   main { max-width: none; padding: 0; }
   body { font-size: 11pt; }
-  .skip-link, .resources, footer { display: none; }
+  .skip-link, .resources, .theme-toggle, footer { display: none; }
   h1 { font-size: 26pt; }
   h2 { font-size: 16pt; break-after: avoid; }
   figure, .equation { break-inside: avoid; }

@@ -4,6 +4,20 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#ffffff">
+  <script>
+    (function () {
+      try {
+        var fromUrl = new URLSearchParams(location.search).get('theme');
+        var theme = fromUrl === 'dark' || fromUrl === 'light' ? fromUrl : localStorage.getItem('iterpo-theme');
+        if (theme !== 'dark' && theme !== 'light') theme = 'light';
+        document.documentElement.setAttribute('data-theme', theme);
+        if (theme === 'dark') {
+          var meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) meta.setAttribute('content', '#14181c');
+        }
+      } catch (e) {}
+    })();
+  </script>
   <meta name="description" content="Iterative Policy Optimization (IterPO) performs batch-online multi-turn RL with single-turn RLHF tools by fitting a turn-level Q-function to logged conversations and optimizing it with single-turn GRPO.">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Iterative Policy Optimization: Batch-Online Multi-Turn RL via Single-Turn RL">
@@ -12,7 +26,7 @@
   <meta property="og:image" content="https://iterativepo.github.io/assets/igrpo.png">
   <meta name="twitter:card" content="summary_large_image">
   <title>Iterative Policy Optimization: Batch-Online Multi-Turn RL via Single-Turn RL</title>
-  <link rel="stylesheet" href="styles.css?v=10">
+  <link rel="stylesheet" href="styles.css?v=11">
   <script>
     window.MathJax = {
       tex: {
@@ -47,11 +61,12 @@
       }
     };
   </script>
-  <script src="script.js?v=11" defer></script>
+  <script src="script.js?v=12" defer></script>
   <script id="MathJax-script" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-svg.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
+  <button type="button" class="theme-toggle" id="theme-toggle" aria-pressed="false" aria-label="Switch to night mode">Night</button>
   <main id="main">
     <article>
       <header class="article-header">
