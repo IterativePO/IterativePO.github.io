@@ -103,6 +103,7 @@ h1 span { display: block; font-size: 0.7em; line-height: 1.35; font-weight: 450;
 .author-break { display: none; }
 .affiliations { font-size: 13px; color: var(--muted); margin-bottom: 18px; }
 .contribution { display: inline-block; margin-left: 15px; }
+.venue { display: block; margin-top: 2px; }
 .resources { display: flex; flex-wrap: wrap; gap: 24px; font-size: 15px; font-weight: 550; }
 .resources a { text-decoration: none; }
 .resources a:hover { text-decoration: underline; }
