@@ -667,7 +667,7 @@
           <li><strong>Multi-turn to single-turn reduction.</strong> Using a learned turn-level <span class="math-nowrap">$Q$-function</span> $Q^\pi$ as the reward model for a token-level, single-turn RLHF optimizer (such as GRPO) performs an approximate policy improvement step for the response-level multi-turn problem, avoiding simulator rollouts during training.</li>
           <li><strong>Simulator-free batch-online algorithm.</strong> Because each deployment round logs on-policy trajectories under <span class="math-nowrap">$\pi_k$,</span> IterPO alternates between supervised reward modeling on Monte Carlo returns and single-turn GRPO, with no simulator or TD learning inside the training loop.</li>
         </ol>
-        <p>See the <a href="https://arxiv.org/abs/2511.21638">paper</a> for some theoretical statements, ablations, and implementation details.</p>
+        <p>See the <a href="https://arxiv.org/abs/2511.21638">paper</a> for our theoretical results, ablations, and implementation details.</p>
       </section>
 
       <section class="citation" aria-labelledby="citation">
