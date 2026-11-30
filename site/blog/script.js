@@ -667,14 +667,28 @@
 
     const steps = [0, 1, 2, 3, 4, 5].map((idx) => {
       const line = document.getElementById('ipi-s' + idx);
-      const label = document.getElementById('ipi-l' + idx);
-      const x1 = parseFloat(line.getAttribute('x1'));
-      const y1 = parseFloat(line.getAttribute('y1'));
-      const x2 = parseFloat(line.getAttribute('x2'));
-      const y2 = parseFloat(line.getAttribute('y2'));
-      const len = Math.hypot(x2 - x1, y2 - y1);
-      line.setAttribute('stroke-dasharray', len.toFixed(1));
-      return { line, label, len, isEval: idx % 2 === 0 };
+      const tag = document.getElementById('ipi-t' + idx);
+      const node = document.getElementById('ipi-n' + idx);
+      const cx1 = parseFloat(line.getAttribute('x1'));
+      const cy1 = parseFloat(line.getAttribute('y1'));
+      const cx2 = parseFloat(line.getAttribute('x2'));
+      const cy2 = parseFloat(line.getAttribute('y2'));
+      const dx = cx2 - cx1;
+      const dy = cy2 - cy1;
+      const dist = Math.hypot(dx, dy) || 1;
+      const ux = dx / dist;
+      const uy = dy / dist;
+      const startPad = idx >= 4 ? 3.2 : 3.8;
+      const endPad = idx >= 4 ? 3.5 : 4.2;
+      const sx = cx1 + ux * startPad;
+      const sy = cy1 + uy * startPad;
+      const ex = cx2 - ux * endPad;
+      const ey = cy2 - uy * endPad;
+      line.setAttribute('x1', sx.toFixed(2));
+      line.setAttribute('y1', sy.toFixed(2));
+      line.setAttribute('x2', sx.toFixed(2));
+      line.setAttribute('y2', sy.toFixed(2));
+      return { line, tag, node, sx, sy, ex, ey, isEval: idx % 2 === 0 };
     });
 
     // Schedule: 6 alternating steps (Reward Fit -> GRPO -> ... -> (pi*, Q*)), hold, gentle reset
@@ -705,18 +719,32 @@
       steps.forEach((step, idx) => {
         const [start, end] = STEP_TIMES[idx];
         const u = easeOut(seg(t, start, end));
-        const offset = (step.len * (1 - u)).toFixed(1);
-        step.line.setAttribute('stroke-dashoffset', offset);
-        setOp(step.line, (u > 0.03 ? 1 : 0) * fadeAll);
+
+        if (u <= 0.02) {
+          step.line.setAttribute('x2', step.sx.toFixed(2));
+          step.line.setAttribute('y2', step.sy.toFixed(2));
+          setOp(step.line, 0);
+        } else {
+          const curX = step.sx + (step.ex - step.sx) * u;
+          const curY = step.sy + (step.ey - step.sy) * u;
+          step.line.setAttribute('x2', curX.toFixed(2));
+          step.line.setAttribute('y2', curY.toFixed(2));
+          setOp(step.line, fadeAll);
+        }
 
         if (t >= start && t <= end + 0.15) {
           if (step.isEval) evalActive = true;
           else impActive = true;
         }
 
-        if (step.label) {
-          const labelVis = easeOut(seg(t, start + 0.2, end + 0.1));
-          setOp(step.label, labelVis * fadeAll);
+        if (step.tag) {
+          const tagVis = easeOut(seg(u, 0.42, 0.82));
+          setOp(step.tag, tagVis * fadeAll);
+        }
+
+        if (step.node) {
+          const nodeVis = easeOut(seg(u, 0.84, 1.0));
+          setOp(step.node, nodeVis * fadeAll);
         }
       });
 
