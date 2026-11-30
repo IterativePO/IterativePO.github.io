@@ -4,6 +4,44 @@
   const NS = 'http://www.w3.org/2000/svg';
   const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
+  /* Run a looping animation only while its figure is on screen. The loop
+   * starts from the beginning each time the figure scrolls into view, keeps
+   * replaying while it stays visible, and pauses once it scrolls away. */
+  const playWhenVisible = (target, render, duration) => {
+    let playhead = 0;
+    let lastTimestamp = 0;
+    let frame = 0;
+
+    const tick = (now) => {
+      const dt = Math.min(0.05, (now - lastTimestamp) / 1000);
+      lastTimestamp = now;
+      playhead = (playhead + dt) % duration;
+      render(playhead);
+      frame = requestAnimationFrame(tick);
+    };
+    const start = () => {
+      if (frame) return;
+      playhead = 0;
+      lastTimestamp = performance.now();
+      render(0);
+      frame = requestAnimationFrame(tick);
+    };
+    const stop = () => {
+      if (!frame) return;
+      cancelAnimationFrame(frame);
+      frame = 0;
+    };
+
+    render(0);
+    if (!('IntersectionObserver' in window)) {
+      start();
+      return;
+    }
+    new IntersectionObserver((entries) => {
+      entries.forEach((entry) => (entry.isIntersecting ? start() : stop()));
+    }, { threshold: 0.3 }).observe(target);
+  };
+
   const el = (tag, attrs, parent) => {
     const element = document.createElementNS(NS, tag);
     if (attrs) {
@@ -610,19 +648,7 @@
     if (reducedMotion) {
       render(10.8);
     } else {
-      let lastTimestamp = performance.now();
-      let playhead = 0;
-
-      const tick = (now) => {
-        const dt = Math.min(0.05, (now - lastTimestamp) / 1000);
-        lastTimestamp = now;
-        playhead = (playhead + dt) % DURATION;
-        render(playhead);
-        requestAnimationFrame(tick);
-      };
-
-      render(0);
-      requestAnimationFrame(tick);
+      playWhenVisible(svg, render, DURATION);
     }
   }
 
@@ -720,19 +746,7 @@
     if (reducedMotion) {
       render(6.5);
     } else {
-      let lastTimestamp = performance.now();
-      let playhead = 0;
-
-      const tick = (now) => {
-        const dt = Math.min(0.05, (now - lastTimestamp) / 1000);
-        lastTimestamp = now;
-        playhead = (playhead + dt) % DURATION;
-        render(playhead);
-        requestAnimationFrame(tick);
-      };
-
-      render(0);
-      requestAnimationFrame(tick);
+      playWhenVisible(piSvg, render, DURATION);
     }
   }
 
