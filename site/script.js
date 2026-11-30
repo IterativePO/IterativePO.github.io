@@ -653,22 +653,24 @@
   }
 
   /* ------------------------------------------------------------------------
-   * Animated IterPO Policy Iteration Convergence Diagram (#iterpo-pi-fig)
+   * Animated Policy Iteration Convergence Diagrams (#sb-pi-fig & #iterpo-pi-fig)
    * ------------------------------------------------------------------------ */
-  const piSvg = document.getElementById('iterpo-pi-fig');
-  if (piSvg) {
+  const initPiConvergence = (svgId, prefix) => {
+    const piSvg = document.getElementById(svgId);
+    if (!piSvg) return;
+
     const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
     const seg = (t, a, b) => clamp((t - a) / (b - a), 0, 1);
     const easeOut = (u) => 1 - Math.pow(1 - u, 2.2);
 
-    const arcEval = document.getElementById('ipi-arc-eval');
-    const arcImp = document.getElementById('ipi-arc-imp');
-    const starGroup = document.getElementById('ipi-star');
+    const arcEval = document.getElementById(prefix + '-arc-eval');
+    const arcImp = document.getElementById(prefix + '-arc-imp');
+    const starGroup = document.getElementById(prefix + '-star');
 
     const steps = [0, 1, 2, 3, 4, 5].map((idx) => {
-      const line = document.getElementById('ipi-s' + idx);
-      const tag = document.getElementById('ipi-t' + idx);
-      const node = document.getElementById('ipi-n' + idx);
+      const line = document.getElementById(prefix + '-s' + idx);
+      const tag = document.getElementById(prefix + '-t' + idx);
+      const node = document.getElementById(prefix + '-n' + idx);
       const cx1 = parseFloat(line.getAttribute('x1'));
       const cy1 = parseFloat(line.getAttribute('y1'));
       const cx2 = parseFloat(line.getAttribute('x2'));
@@ -691,7 +693,7 @@
       return { line, tag, node, sx, sy, ex, ey, isEval: idx % 2 === 0 };
     });
 
-    // Schedule: 6 alternating steps (Reward Fit -> GRPO -> ... -> (pi*, Q*)), hold, gentle reset
+    // Schedule: 6 alternating steps (Eval -> Imp -> ... -> (pi*, Q*)), hold, gentle reset
     const STEP_TIMES = [
       [0.35, 1.15],
       [1.35, 2.15],
@@ -750,18 +752,18 @@
 
       if (arcEval && arcImp) {
         if (evalActive) {
-          arcEval.setAttribute('stroke-width', '2.6');
+          arcEval.setAttribute('stroke-width', '2.5');
           setOp(arcEval, 1);
-          arcImp.setAttribute('stroke-width', '1.5');
+          arcImp.setAttribute('stroke-width', '1.45');
           setOp(arcImp, 0.42);
         } else if (impActive) {
-          arcImp.setAttribute('stroke-width', '2.6');
+          arcImp.setAttribute('stroke-width', '2.5');
           setOp(arcImp, 1);
-          arcEval.setAttribute('stroke-width', '1.5');
+          arcEval.setAttribute('stroke-width', '1.45');
           setOp(arcEval, 0.42);
         } else {
-          arcEval.setAttribute('stroke-width', '1.65');
-          arcImp.setAttribute('stroke-width', '1.65');
+          arcEval.setAttribute('stroke-width', '1.6');
+          arcImp.setAttribute('stroke-width', '1.6');
           setOp(arcEval, 0.9);
           setOp(arcImp, 0.9);
         }
@@ -776,7 +778,10 @@
     } else {
       playWhenVisible(piSvg, render, DURATION);
     }
-  }
+  };
+
+  initPiConvergence('sb-pi-fig', 'sb');
+  initPiConvergence('iterpo-pi-fig', 'ipi');
 
   /* If MathJax already completed startup before script.js ran, render SVG math now */
   if (window.MathJax?.startup?.promise) {

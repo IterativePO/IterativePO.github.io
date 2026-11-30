@@ -47,7 +47,7 @@
       }
     };
   </script>
-  <script src="script.js?v=9" defer></script>
+  <script src="script.js?v=10" defer></script>
   <script id="MathJax-script" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-svg.js" defer></script>
 </head>
 <body>
@@ -60,7 +60,6 @@
         <p class="affiliations">Meta · FAIR at Meta · Columbia University <span class="contribution"><sup>*</sup>Equal contribution</span></p>
         <nav class="resources" aria-label="Research resources">
           <a href="https://arxiv.org/abs/2511.21638">Paper</a>
-          <a href="https://github.com/iterativepo/iterativepo">Code</a>
           <a href="#citation">BibTeX</a>
         </nav>
       </header>
@@ -228,9 +227,9 @@
         <figure class="paper-figure concept-figure" aria-labelledby="sutton-barto-caption">
           <div class="svg-scroll-wrap">
           <div class="svg-scroll">
-            <svg class="concept-svg" viewBox="0 0 860 248" role="img" aria-labelledby="sutton-barto-caption">
+            <svg id="sb-pi-fig" class="concept-svg" viewBox="0 0 860 248" role="img" aria-labelledby="sutton-barto-caption">
               <defs>
-                <marker id="sb-ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto" markerUnits="userSpaceOnUse">
+                <marker id="sb-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto" markerUnits="userSpaceOnUse">
                   <path d="M0,1.8 L9,5 L0,8.2 z" fill="#242a30"/>
                 </marker>
               </defs>
@@ -240,12 +239,12 @@
               <g class="svg-tex" data-math="$Q^\pi$" data-x="190" data-y="168" data-size="17" data-color="#242a30"></g>
 
               <!-- Right arc: evaluation -->
-              <path d="M 206,44 C 248,68 248,130 206,154" fill="none" stroke="#242a30" stroke-width="1.5" marker-end="url(#sb-ah)"/>
+              <path id="sb-arc-eval" d="M 206,44 C 248,68 248,130 206,154" fill="none" stroke="#242a30" stroke-width="1.5" marker-end="url(#sb-ah)"/>
               <text x="244" y="94" class="svg-sb-label">evaluation</text>
               <g class="svg-tex" data-math="$Q \leftarrow Q^\pi$" data-x="244" data-y="110" data-size="12" data-align="left" data-color="#626b74"></g>
 
               <!-- Left arc: improvement -->
-              <path d="M 174,154 C 132,130 132,68 174,44" fill="none" stroke="#242a30" stroke-width="1.5" marker-end="url(#sb-ah)"/>
+              <path id="sb-arc-imp" d="M 174,154 C 132,130 132,68 174,44" fill="none" stroke="#242a30" stroke-width="1.5" marker-end="url(#sb-ah)"/>
               <text x="134" y="94" text-anchor="end" class="svg-sb-label">improvement</text>
               <g class="svg-tex" data-math="$\pi \leftarrow \text{greedy}(Q)$" data-x="134" data-y="110" data-size="12" data-align="right" data-color="#626b74"></g>
 
@@ -255,23 +254,55 @@
               <!-- Right: Sutton & Barto Converging Lines -->
               <!-- Upper line: (426, 36) to (766, 100) -->
               <line x1="426" y1="36" x2="766" y2="100" stroke="#242a30" stroke-width="1.75"/>
-              <g class="svg-tex" data-math="$\pi = \text{greedy}(Q)$" data-x="575" data-y="26" data-size="13.5" data-color="#242a30"></g>
+              <g class="svg-tex" data-math="$\pi = \text{greedy}(Q)$" data-x="612" data-y="24" data-size="13.5" data-color="#242a30"></g>
 
               <!-- Lower line: (426, 168) to (766, 100) -->
               <line x1="426" y1="168" x2="766" y2="100" stroke="#242a30" stroke-width="1.75"/>
-              <g class="svg-tex" data-math="$Q = Q^\pi$" data-x="565" data-y="172" data-size="13.5" data-color="#242a30"></g>
+              <g class="svg-tex" data-math="$Q = Q^\pi$" data-x="612" data-y="174" data-size="13.5" data-color="#242a30"></g>
 
-              <!-- Zig-zag evaluation/improvement arrows between exact points on the two lines -->
-              <circle cx="453.2" cy="41.1" r="2.8" fill="#242a30"/>
-              <line x1="453.2" y1="41.1" x2="485.8" y2="151.0" stroke="#495057" stroke-width="1.35" marker-end="url(#sb-ah)"/>
-              <line x1="487.2" y1="155.8" x2="539.2" y2="62.0" stroke="#495057" stroke-width="1.35" marker-end="url(#sb-ah)"/>
-              <line x1="541.6" y1="57.8" x2="587.0" y2="131.8" stroke="#495057" stroke-width="1.35" marker-end="url(#sb-ah)"/>
-              <line x1="589.2" y1="135.4" x2="634.3" y2="79.5" stroke="#495057" stroke-width="1.35" marker-end="url(#sb-ah)"/>
-              <line x1="636.8" y1="75.7" x2="675.4" y2="114.2" stroke="#495057" stroke-width="1.35" marker-end="url(#sb-ah)"/>
-              <line x1="677.6" y1="117.7" x2="712.6" y2="93.0" stroke="#495057" stroke-width="1.35" marker-end="url(#sb-ah)"/>
+              <!-- Zig-zag evaluation/improvement arrows between exact collinear points on the two lines -->
+              <!-- Upper: x = 426 + 340u, y = 36 + 64u | Lower: x = 426 + 340u, y = 168 - 68u -->
+              <circle cx="453.20" cy="41.12" r="2.8" fill="#242a30"/>
+              <g class="svg-tex" data-math="$\pi_0$" data-x="443" data-y="28" data-size="12" data-color="#242a30"></g>
 
-              <circle cx="766" cy="100" r="3.8" fill="#242a30"/>
-              <g class="svg-tex" data-math="$(\pi^*, Q^*)$" data-x="776" data-y="100" data-size="13.5" data-align="left" data-color="#242a30"></g>
+              <line id="sb-s0" x1="453.20" y1="41.12" x2="487.20" y2="155.76" stroke="#495057" stroke-width="1.45" marker-end="url(#sb-ah)"/>
+              <g id="sb-n0">
+                <circle cx="487.20" cy="155.76" r="2.8" fill="#242a30"/>
+                <g class="svg-tex" data-math="$Q^{\pi_0}$" data-x="488" data-y="172" data-size="12" data-color="#242a30"></g>
+              </g>
+
+              <line id="sb-s1" x1="487.20" y1="155.76" x2="541.60" y2="57.76" stroke="#495057" stroke-width="1.45" marker-end="url(#sb-ah)"/>
+              <g id="sb-n1">
+                <circle cx="541.60" cy="57.76" r="2.8" fill="#242a30"/>
+                <g class="svg-tex" data-math="$\pi_1$" data-x="542" data-y="44" data-size="12" data-color="#242a30"></g>
+              </g>
+
+              <line id="sb-s2" x1="541.60" y1="57.76" x2="589.20" y2="135.36" stroke="#495057" stroke-width="1.45" marker-end="url(#sb-ah)"/>
+              <g id="sb-n2">
+                <circle cx="589.20" cy="135.36" r="2.8" fill="#242a30"/>
+                <g class="svg-tex" data-math="$Q^{\pi_1}$" data-x="591" data-y="151" data-size="12" data-color="#242a30"></g>
+              </g>
+
+              <line id="sb-s3" x1="589.20" y1="135.36" x2="636.80" y2="75.68" stroke="#495057" stroke-width="1.45" marker-end="url(#sb-ah)"/>
+              <g id="sb-n3">
+                <circle cx="636.80" cy="75.68" r="2.8" fill="#242a30"/>
+                <g class="svg-tex" data-math="$\pi_2$" data-x="638" data-y="62" data-size="12" data-color="#242a30"></g>
+              </g>
+
+              <line id="sb-s4" x1="636.80" y1="75.68" x2="677.60" y2="117.68" stroke="#495057" stroke-width="1.35" marker-end="url(#sb-ah)"/>
+              <g id="sb-n4">
+                <circle cx="677.60" cy="117.68" r="2.3" fill="#242a30"/>
+              </g>
+
+              <line id="sb-s5" x1="677.60" y1="117.68" x2="715.00" y2="90.40" stroke="#495057" stroke-width="1.35" marker-end="url(#sb-ah)"/>
+              <g id="sb-n5">
+                <circle cx="715.00" cy="90.40" r="2.3" fill="#242a30"/>
+              </g>
+
+              <g id="sb-star">
+                <circle cx="766" cy="100" r="3.8" fill="#242a30"/>
+                <g class="svg-tex" data-math="$(\pi^*, Q^*)$" data-x="776" data-y="100" data-size="13.5" data-align="left" data-color="#242a30"></g>
+              </g>
 
               <!-- Bottom: Unrolled Policy Iteration Sequence -->
               <g class="svg-tex" data-math="$\pi_0 \;\xrightarrow{\;\text{E}\;}\; Q^{\pi_0} \;\xrightarrow{\;\text{I}\;}\; \pi_1 \;\xrightarrow{\;\text{E}\;}\; Q^{\pi_1} \;\xrightarrow{\;\text{I}\;}\; \pi_2 \;\xrightarrow{\;\text{E}\;}\; \cdots \;\xrightarrow{\;\text{I}\;}\; \pi^* \;\xrightarrow{\;\text{E}\;}\; Q^*$" data-x="430" data-y="222" data-size="14.5" data-color="#242a30" data-max-w="820"></g>
@@ -458,6 +489,10 @@
 
               <!-- Step 3 (Eval): P2(551.52, 59.76) -> P3(u=0.51: 601.32, 137.28) -->
               <line id="ipi-s2" x1="551.52" y1="59.76" x2="601.32" y2="137.28" stroke="#b57322" stroke-width="1.6" marker-end="url(#ipi-ah-or)"/>
+              <g id="ipi-t2">
+                <rect x="546" y="76" width="60" height="16" rx="3" fill="rgba(255, 255, 255, 0.92)"/>
+                <text x="576" y="87.8" text-anchor="middle" class="svg-ipi-tag-or">Reward Fit</text>
+              </g>
               <g id="ipi-n2">
                 <circle cx="601.32" cy="137.28" r="3" fill="#b57322"/>
                 <g class="svg-tex" data-math="$Q^{\pi_1}$" data-x="604" data-y="153" data-size="12.5" data-color="#a66212"></g>
@@ -616,7 +651,7 @@
           <li><strong>Multi-turn to single-turn reduction.</strong> Using a learned turn-level <span class="math-nowrap">$Q$-function</span> $Q^\pi$ as the reward model for a token-level, single-turn RLHF optimizer (such as GRPO) performs an approximate policy improvement step for the response-level multi-turn problem, avoiding simulator rollouts during training.</li>
           <li><strong>Simulator-free batch-online algorithm.</strong> Because each deployment round logs on-policy trajectories under <span class="math-nowrap">$\pi_k$,</span> IterPO alternates between supervised reward modeling on Monte Carlo returns and single-turn GRPO, with no simulator or TD learning inside the training loop.</li>
         </ol>
-        <p>See the <a href="https://arxiv.org/abs/2511.21638">paper</a> and <a href="https://github.com/iterativepo/iterativepo">code</a> for some theoretical statements, ablations, and implementation details.</p>
+        <p>See the <a href="https://arxiv.org/abs/2511.21638">paper</a> for some theoretical statements, ablations, and implementation details.</p>
       </section>
 
       <section class="citation" aria-labelledby="citation">
