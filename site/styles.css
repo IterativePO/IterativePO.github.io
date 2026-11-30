@@ -463,6 +463,44 @@ figcaption { font-size: 14px; line-height: 1.6; color: var(--muted); margin-top:
 .results-table .best-val { font-weight: 700; color: var(--ink); }
 
 pre { overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 0 0 17px; padding: 18px; background: var(--code-bg); border: 1px solid var(--line-soft); color: var(--ink); font-size: 12px; line-height: 1.65; tab-size: 2; }
+.cite-box { position: relative; }
+.cite-box pre { padding-right: 52px; }
+.copy-cite {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--code-bg);
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+.copy-cite:hover { color: var(--ink); border-color: var(--muted); }
+.copy-cite:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
+.copy-icon {
+  grid-area: 1 / 1;
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: opacity 160ms ease, transform 180ms ease;
+}
+.copy-icon-check { opacity: 0; transform: scale(0.7); }
+.copy-cite.copied .copy-icon-copy { opacity: 0; transform: scale(0.7); }
+.copy-cite.copied .copy-icon-check { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  .copy-icon { transition: none; }
+}
 code { font-family: var(--mono); }
 
 /* Diagrams keep the palette they were drawn in, on a light plate. */
@@ -539,7 +577,7 @@ footer a { color: var(--muted); text-decoration: none; }
 @media print {
   main { max-width: none; padding: 0; }
   body { font-size: 11pt; }
-  .skip-link, .resources, .theme-toggle, footer { display: none; }
+  .skip-link, .resources, .theme-toggle, .copy-cite, footer { display: none; }
   h1 { font-size: 26pt; }
   h2 { font-size: 16pt; break-after: avoid; }
   figure, .equation { break-inside: avoid; }

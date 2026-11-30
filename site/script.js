@@ -19,6 +19,31 @@
     applyTheme(next);
   });
 
+  const copyCite = document.getElementById('copy-cite');
+  const bibtex = document.getElementById('bibtex');
+  copyCite?.addEventListener('click', async () => {
+    const text = bibtex?.textContent || '';
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch (e) {
+      const area = document.createElement('textarea');
+      area.value = text;
+      area.setAttribute('readonly', '');
+      area.style.position = 'fixed';
+      area.style.left = '-9999px';
+      document.body.appendChild(area);
+      area.select();
+      document.execCommand('copy');
+      area.remove();
+    }
+    copyCite.classList.add('copied');
+    copyCite.setAttribute('aria-label', 'Copied BibTeX');
+    window.setTimeout(() => {
+      copyCite.classList.remove('copied');
+      copyCite.setAttribute('aria-label', 'Copy BibTeX');
+    }, 1600);
+  });
+
   const NS = 'http://www.w3.org/2000/svg';
   const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
