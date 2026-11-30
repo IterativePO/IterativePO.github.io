@@ -104,16 +104,36 @@ sup, sub { line-height: 0; }
   top: 16px;
   right: 18px;
   z-index: 5;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
   margin: 0;
-  padding: 6px 11px;
+  padding: 0;
   border: 1px solid var(--line);
-  border-radius: 999px;
+  border-radius: 50%;
   background: var(--bg);
-  color: var(--muted);
-  font: 550 13px/1 var(--sans);
+  color: var(--ink-soft);
   cursor: pointer;
 }
 .theme-toggle:hover { color: var(--ink); border-color: var(--muted); }
+.theme-icon {
+  grid-area: 1 / 1;
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: opacity 180ms ease, transform 220ms ease;
+}
+.theme-icon-moon { opacity: 0; transform: rotate(-30deg) scale(0.7); }
+html[data-theme="dark"] .theme-icon-sun { opacity: 0; transform: rotate(40deg) scale(0.7); }
+html[data-theme="dark"] .theme-icon-moon { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  .theme-icon { transition: none; }
+}
 .skip-link:focus { transform: none; }
 
 /* MathJax responsive & iOS Safari guardrails */

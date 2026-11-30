@@ -10,7 +10,6 @@
     if (meta) meta.setAttribute('content', dark ? '#14181c' : '#ffffff');
     if (!themeToggle) return;
     themeToggle.setAttribute('aria-pressed', dark ? 'true' : 'false');
-    themeToggle.textContent = dark ? 'Day' : 'Night';
     themeToggle.setAttribute('aria-label', dark ? 'Switch to day mode' : 'Switch to night mode');
   };
   applyTheme(themeRoot.dataset.theme === 'dark' ? 'dark' : 'light');
