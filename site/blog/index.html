@@ -13,7 +13,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <title>Iterative Policy Optimization: Batch-Online Multi-Turn RL via Single-Turn RL</title>
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="styles.css?v=8">
+  <link rel="stylesheet" href="styles.css?v=9">
   <script>
     window.MathJax = {
       tex: {
@@ -74,6 +74,18 @@
           <li>This cycle corresponds directly to <em>approximate policy iteration</em>, which alternates between estimating the state-action value function $Q^\pi$ (policy evaluation) and updating the policy to optimize $Q^\pi$ (policy improvement).</li>
           <li><a href="https://arxiv.org/abs/2511.21638">Iterative Policy Optimization</a> (IterPO) carries out both steps with <em>off-the-shelf single-turn RLHF tools</em>. In each round, IterPO fits a turn-level <span class="math-nowrap">$Q$-function</span> $Q^\pi$ to Monte Carlo returns via supervised reward modeling and then runs single-turn, token-level GRPO with $Q^\pi$ as the reward model. Neither step requires a user simulator or temporal-difference learning.</li>
         </ul>
+
+        <figure class="paper-figure" aria-labelledby="method-caption">
+          <div class="svg-scroll-wrap">
+          <div class="svg-scroll">
+            <svg id="fig" viewBox="0 0 1200 595" role="img" aria-labelledby="method-caption"></svg>
+          </div>
+          </div>
+          <noscript>
+            <img src="assets/igrpo.png" width="2400" height="1200" alt="The paper’s Iterative Policy Optimization diagram.">
+          </noscript>
+          <figcaption id="method-caption"><span class="figure-number">IterPO overview.</span> Policy evaluation (top) fits a turn-level <span class="math-nowrap">$Q$-function</span> $Q^\pi$ to Monte Carlo returns from logged conversations, and policy improvement (bottom) uses $Q^\pi$ as the reward model for single-turn GRPO. Deploying the updated policy $\pi'$ collects the next batch. <a href="assets/igrpo.pdf">Original figure (PDF)</a>.</figcaption>
+        </figure>
       </section>
 
       <section aria-labelledby="rollout-bottleneck">
@@ -474,20 +486,6 @@
           </div>
           <figcaption id="iterpo-pi-caption"><span class="figure-number">IterPO as approximate policy iteration.</span> Each round alternates between fitting $Q^{\pi_k}$ via $\mathtt{SingleTurnFitReward}(\mathcal{D}^{\pi_k}_{\mathrm{multi}})$ on logged Monte Carlo returns and updating the policy with single-turn GRPO <span class="math-nowrap">($\mathtt{GRPO}(Q) \approx \mathtt{SingleTurnOpt}(Q)$),</span> driving $(\pi_k, Q^{\pi_k})$ toward <span class="math-nowrap">$(\pi^*, Q^*)$.</span></figcaption>
         </figure>
-
-        <p>Here is another figure from the paper that illustrates the same algorithm in a different way, showing the logged trajectories, the single-turn GRPO update, and how future turns are compressed inside $Q^\pi$.</p>
-
-        <figure class="paper-figure" aria-labelledby="method-caption">
-          <div class="svg-scroll-wrap">
-          <div class="svg-scroll">
-            <svg id="fig" viewBox="0 0 1200 595" role="img" aria-labelledby="method-caption"></svg>
-          </div>
-          </div>
-          <noscript>
-            <img src="assets/igrpo.png" width="2400" height="1200" alt="The paper’s Iterative Policy Optimization diagram.">
-          </noscript>
-          <figcaption id="method-caption"><span class="figure-number">IterPO overview.</span> Policy evaluation (top) fits a turn-level <span class="math-nowrap">$Q$-function</span> $Q^\pi$ to Monte Carlo returns from logged conversations, and policy improvement (bottom) uses $Q^\pi$ as the reward model for single-turn GRPO. Deploying the updated policy $\pi'$ collects the next batch. <a href="assets/igrpo.pdf">Original figure (PDF)</a>.</figcaption>
-        </figure>
       </section>
 
       <section aria-labelledby="experiments">
@@ -598,6 +596,16 @@
         </figure>
       </section>
 
+      <section aria-labelledby="closing-thoughts">
+        <h2 id="closing-thoughts">Closing Thoughts</h2>
+        <p>We began with the gap between on-policy multi-turn RL, which needs an interactive user or simulator inside the training loop, and production deployment, which naturally runs in a <em>batch-online</em> regime. Viewing each deploy-and-retrain cycle as a step of <em>approximate policy iteration</em> lets IterPO optimize multi-turn outcomes using only <em>off-the-shelf single-turn RLHF tools</em>. Our main contributions are:</p>
+        <ol class="closing-list">
+          <li><strong>Multi-turn to single-turn reduction.</strong> Using a learned turn-level <span class="math-nowrap">$Q$-function</span> $Q^\pi$ as the reward model for a token-level, single-turn RLHF optimizer (such as GRPO) performs an approximate policy improvement step for the response-level multi-turn problem, avoiding simulator rollouts during training.</li>
+          <li><strong>Simulator-free batch-online algorithm.</strong> Because each deployment round logs on-policy trajectories under <span class="math-nowrap">$\pi_k$,</span> IterPO alternates between supervised reward modeling on Monte Carlo returns and single-turn GRPO, with no simulator or TD learning inside the training loop.</li>
+        </ol>
+        <p>See the <a href="https://arxiv.org/abs/2511.21638">paper</a> and <a href="https://github.com/iterativepo/iterativepo">code</a> for some theoretical statements, ablations, and implementation details.</p>
+      </section>
+
       <section class="citation" aria-labelledby="citation">
         <h2 id="citation">Citation</h2>
         <pre tabindex="0" aria-label="BibTeX citation"><code id="bibtex">@inproceedings{jiang-etal:neurips26,
@@ -612,7 +620,6 @@
 
       <footer>
         <a href="https://arxiv.org/abs/2511.21638">Iterative Policy Optimization</a>
-        <span>Research by Meta, FAIR at Meta, and Columbia University.</span>
       </footer>
     </article>
   </main>

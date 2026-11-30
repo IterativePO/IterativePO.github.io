@@ -54,15 +54,18 @@ a { color: var(--blue); text-decoration-thickness: 1px; text-underline-offset: 3
 a:hover { text-decoration-thickness: 2px; }
 a:focus-visible, summary:focus-visible, [tabindex]:focus-visible { outline: 2px solid var(--blue); outline-offset: 5px; }
 p { margin: 0 0 20px; }
-.overview-list {
+.overview-list,
+.closing-list {
   margin: 0 0 22px;
   padding-left: 22px;
 }
-.overview-list li {
+.overview-list li,
+.closing-list li {
   margin-bottom: 11px;
   line-height: 1.65;
 }
-.overview-list li:last-child {
+.overview-list li:last-child,
+.closing-list li:last-child {
   margin-bottom: 0;
 }
 sup, sub { line-height: 0; }
