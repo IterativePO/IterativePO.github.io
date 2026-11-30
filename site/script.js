@@ -740,7 +740,7 @@
         }
 
         if (step.tag) {
-          const tagVis = easeOut(seg(u, 0.42, 0.82));
+          const tagVis = easeOut(seg(u, 0.62, 0.92));
           setOp(step.tag, tagVis * fadeAll);
         }
 
