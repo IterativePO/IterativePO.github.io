@@ -590,12 +590,12 @@
       });
     });
 
-    /* Piece-by-piece 13-second build loop (each box appears sequentially, holds full figure, resets smoothly) */
-    const DURATION = 13.0;
+    /* Piece-by-piece 17-second build loop (each box appears sequentially, holds full figure, resets smoothly) */
+    const DURATION = 17.0;
     const HIT_TIME = 5.15; // Exact moment the single-turn response arrow hits Q^\pi
 
     const render = (t) => {
-      const fadeAll = 1 - ease(seg(t, 12.2, 12.9));
+      const fadeAll = 1 - ease(seg(t, 16.2, 16.9));
 
       /* Piece 1 (0.05..1.85s): Top gray panel + Episodes 1–3 roll out */
       const topVis = easeOut(seg(t, 0.05, 0.45)) * fadeAll;

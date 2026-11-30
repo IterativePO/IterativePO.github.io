@@ -455,8 +455,8 @@ figcaption { font-size: 14px; line-height: 1.6; color: var(--muted); margin-top:
 .results-table tbody tr + tr td { border-top: 1px solid var(--line-soft); }
 .results-table tbody tr.ours { background: var(--blue-soft); }
 .results-table tbody tr.ours th,
-.results-table tbody tr.ours td {
-  border-top: 1px solid var(--ours-line);
+.results-table tbody tr.ours td { border-top: 1px solid var(--ours-line); }
+.results-table tbody tr.ours th {
   color: var(--ink);
   font-weight: 600;
 }
