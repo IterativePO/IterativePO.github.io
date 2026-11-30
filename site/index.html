@@ -3,329 +3,624 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#090909">
-  <meta name="description" content="Iterative Policy Optimization (IterPO) learns a turn-level Q-function from logged conversations and uses it to improve multi-turn policies without a simulator inside the training loop.">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="description" content="Iterative Policy Optimization (IterPO) performs batch-online multi-turn RL with single-turn RLHF tools by fitting a turn-level Q-function to logged conversations and optimizing it with single-turn GRPO.">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Iterative Policy Optimization: Batch-Online Multi-Turn RL via Single-Turn RL">
-  <meta property="og:description" content="Learn a turn-level Q-function from logged conversations, then use it to improve the policy with IterPO.">
+  <meta property="og:description" content="Batch-online multi-turn RL using only single-turn RLHF tools, without an interactive environment or user simulator inside the training loop.">
   <meta property="og:url" content="https://iterativepo.github.io/">
-  <meta property="og:image" content="https://iterativepo.github.io/assets/igrpo_method.png">
+  <meta property="og:image" content="https://iterativepo.github.io/assets/igrpo.png">
   <meta name="twitter:card" content="summary_large_image">
   <title>Iterative Policy Optimization: Batch-Online Multi-Turn RL via Single-Turn RL</title>
-  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-  <script>document.documentElement.classList.add('js')</script>
-  <link rel="stylesheet" href="styles.css">
-  <script src="script.js" defer></script>
+  <link rel="stylesheet" href="styles.css?v=9">
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']]
+      },
+      output: {
+        scale: 0.98,
+        displayOverflow: 'linebreak',
+        linebreaks: {
+          inline: true,
+          width: '100%'
+        }
+      },
+      svg: {
+        fontCache: 'none',
+        matchFontHeight: false
+      },
+      options: {
+        skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code', 'svg']
+      },
+      startup: {
+        pageReady() {
+          return MathJax.startup.defaultPageReady().then(() => {
+            setTimeout(() => {
+              if (typeof window.__renderIterpoSvgMath === 'function') {
+                window.__renderIterpoSvgMath();
+              }
+            }, 0);
+          });
+        }
+      }
+    };
+  </script>
+  <script src="script.js?v=7" defer></script>
+  <script id="MathJax-script" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-svg.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
-  <header class="site-header" data-header>
-    <a class="wordmark" href="#top" aria-label="IterPO home">
-      <span>Multi-turn RL with Turn-Level Q-functions</span>
-    </a>
-    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
-      <span></span><span></span><span></span>
-      <span class="sr-only">Open navigation</span>
-    </button>
-    <nav class="site-nav" id="site-nav" aria-label="Main navigation">
-      <a href="#idea">Idea</a>
-      <a href="#method">Method</a>
-      <a href="#environments">Environments</a>
-      <a href="#results">Results</a>
-      <a href="#citation">Citation</a>
-      <a class="nav-code" href="https://github.com/iterativepo/iterativepo">Code <span aria-hidden="true">↗</span></a>
-    </nav>
-  </header>
-
   <main id="main">
-    <section class="hero" id="top">
-      <div class="hero-inner">
-        <div class="hero-copy">
-          <p class="eyebrow reveal">Research · Multi-turn reinforcement learning</p>
-          <h1 class="reveal">Iterative Policy Optimization: Batch-Online Multi-Turn RL via Single-Turn RL</h1>
-          <p class="hero-deck reveal">
-            A turn-level Q<sup>π</sup>
-            forecasts the environment’s expected downstream return for each response,
-            without simulating possibly random trajectories during policy improvement.
-          </p>
-          <div class="hero-actions reveal">
-            <a class="button button-primary" href="https://arxiv.org/abs/2511.21638">Read the paper <span aria-hidden="true">↗</span></a>
-            <a class="button button-secondary" href="https://github.com/iterativepo/iterativepo">View the code <span aria-hidden="true">→</span></a>
+    <article>
+      <header class="article-header">
+        <h1>Iterative Policy Optimization<span>Batch-Online Multi-Turn RL via Single-Turn RL</span></h1>
+        <p class="authors">Daniel R. Jiang<sup>*</sup>, Ankur Samanta<sup>*</sup>, Yukai Yang,<br class="author-break"> Jalaj Bhandari, Rémi Munos, Tyler Lu</p>
+        <p class="affiliations">Meta · FAIR at Meta · Columbia University <span class="contribution"><sup>*</sup>Equal contribution</span></p>
+        <nav class="resources" aria-label="Research resources">
+          <a href="https://arxiv.org/abs/2511.21638">Paper</a>
+          <a href="https://github.com/iterativepo/iterativepo">Code</a>
+          <a href="#citation">BibTeX</a>
+        </nav>
+      </header>
+
+      <section aria-labelledby="overview">
+        <h2 id="overview">Overview</h2>
+        <ul class="overview-list">
+          <li>On-policy multi-turn RL requires <em>an external environment to respond</em> after every agent turn. Real users cannot be queried during training, and faithful user simulators are hard to build for bespoke conversational tasks.</li>
+          <li>Production conversational agents instead operate in a <em>batch-online</em> regime, where the deployed policy $\pi_k$ logs a batch of conversations $\mathcal{D}_k$ and is retrained offline before redeployment.</li>
+          <li>This cycle corresponds directly to <em>approximate policy iteration</em>, which alternates between estimating the state-action value function $Q^\pi$ (policy evaluation) and updating the policy to optimize $Q^\pi$ (policy improvement).</li>
+          <li><a href="https://arxiv.org/abs/2511.21638">Iterative Policy Optimization</a> (IterPO) carries out both steps with <em>off-the-shelf single-turn RLHF tools</em>. In each round, IterPO fits a turn-level <span class="math-nowrap">$Q$-function</span> $Q^\pi$ to Monte Carlo returns via supervised reward modeling and then runs single-turn, token-level GRPO with $Q^\pi$ as the reward model. Neither step requires a user simulator or temporal-difference learning.</li>
+        </ul>
+
+        <figure class="paper-figure" aria-labelledby="method-caption">
+          <div class="svg-scroll-wrap">
+          <div class="svg-scroll">
+            <svg id="fig" viewBox="0 0 1200 595" role="img" aria-labelledby="method-caption"></svg>
           </div>
-          <p class="authors reveal">
-            Daniel R. Jiang · Ankur Samanta · Yukai Yang · Jalaj Bhandari · Rémi Munos · Tyler Lu
-          </p>
-        </div>
-
-      </div>
-
-    </section>
-
-    <section class="section problem" id="idea">
-      <div class="section-heading reveal">
-        <p class="section-number">01 / The setting</p>
-        <h2>Multi-turn policy improvement without a simulator in the training loop.</h2>
-        <p>
-          Many conversational agents are designed to drive outcomes such as resolving a
-          support issue, completing a task, or helping a customer reach a decision. These
-          interactions unfold over multiple turns, and success may only be known after the
-          full conversation ends.
-        </p>
-      </div>
-
-      <div class="deployment-context reveal">
-        <div>
-          <p class="section-number">Batch-online deployment</p>
-          <h3>Training proceeds in deployment rounds.</h3>
-        </div>
-        <p>
-          Real-world deployment is rarely fully online or fully offline. In the batch-online
-          setting, the current policy runs over a deployment window—such as an A/B test lasting
-          days or weeks—and logs complete conversations with observed outcomes. Training then
-          happens offline on that fixed batch before the updated policy is deployed again.
-        </p>
-      </div>
-
-      <div class="comparison-grid">
-        <article class="comparison-card conventional reveal">
-          <div class="card-label"><span>A</span> On-policy multi-turn RL</div>
-          <h3>The environment must respond after every agent turn.</h3>
-          <div class="conversation-strip" aria-hidden="true">
-            <i class="agent"></i><i class="user"></i><i class="agent"></i><i class="user"></i><i class="agent"></i><b>R</b>
           </div>
-          <p>Full-trajectory policy optimization requires an interactive environment inside the training loop.</p>
-        </article>
-        <article class="comparison-card igrpo reveal">
-          <div class="card-label"><span>B</span> IterPO</div>
-          <h3>Q<sup>π</sup> forecasts the environment's expected downstream return.</h3>
-          <div class="q-strip" aria-hidden="true"><i>state</i><i>response</i><b>Q<sup>π</sup></b></div>
-          <p>Each candidate response can be scored without a simulator generating the remaining conversation.</p>
-        </article>
-      </div>
-    </section>
+          <noscript>
+            <img src="assets/igrpo.png" width="2400" height="1200" alt="The paper’s Iterative Policy Optimization diagram.">
+          </noscript>
+          <figcaption id="method-caption"><span class="figure-number">IterPO overview.</span> Policy evaluation (top) fits a turn-level <span class="math-nowrap">$Q$-function</span> $Q^\pi$ to Monte Carlo returns from logged conversations, and policy improvement (bottom) uses $Q^\pi$ as the reward model for single-turn GRPO. Deploying the updated policy $\pi'$ collects the next batch. <a href="assets/igrpo.pdf">Original figure (PDF)</a>.</figcaption>
+        </figure>
+      </section>
 
-    <section class="section method" id="method">
-      <div class="section-heading narrow reveal">
-        <p class="section-number">02 / The method</p>
-        <h2>Forecast the environment's expected downstream return.</h2>
-        <p>
-          At each deployment round, IterPO learns a turn-level Q-function Q<sup>π</sup>
-          from logged trajectories. It forecasts the expected downstream return from the
-          environment for each candidate response.
-          Here, one turn is one agent response conditioned on the full conversation history.
-          IterPO then runs GRPO using Q<sup>π</sup> as the reward model, without querying
-          a simulator during policy improvement.
-        </p>
-      </div>
+      <section aria-labelledby="rollout-bottleneck">
+        <h2 id="rollout-bottleneck">On-Policy Multi-Turn RL Requires a Simulator</h2>
+        <p>Many conversational agents are built to drive outcomes that are observed only after a multi-turn interaction ends, so optimizing those outcomes is a long-horizon credit-assignment problem. Standard multi-turn RL methods extend on-policy optimizers such as GRPO or PPO to full <span class="math-nowrap">$T$-turn</span> trajectories $(s_1, a_1, s_2, a_2, \dots, s_T, a_T)$, where $s_t$ is the conversation state at turn $t$ and $a_t$ is the agent’s response. In single-turn RL, the policy samples a complete response on its own. In multi-turn RL, an external environment must supply the next state ${s_{t+1} \sim P(\cdot \mid s_t, a_t)}$ after every response <span class="math-nowrap">$a_t$.</span> Executable environments can fill this role for coding and web agents during training, whereas conversational agents must rely on a user simulator that is hard to build and validate.</p>
 
-      <div class="method-visual reveal">
-        <iframe
-          src="visual.html"
-          title="Interactive animation of the IterPO training loop"
-          loading="lazy"
-          scrolling="no"
-          data-method-visual></iframe>
-        <noscript>
-          <img src="assets/igrpo_method.png" alt="IterPO learns a turn-level Q-function from logged multi-turn trajectories and uses it as the reward for policy improvement.">
-        </noscript>
-      </div>
+        <figure class="paper-figure concept-figure" aria-labelledby="rollout-issue-caption">
+          <div class="svg-scroll-wrap">
+          <div class="svg-scroll">
+            <svg class="concept-svg" viewBox="0 0 860 198" role="img" aria-labelledby="rollout-issue-caption">
+              <defs>
+                <marker id="c-ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto" markerUnits="userSpaceOnUse">
+                  <path d="M0,1.8 L9,5 L0,8.2 z" fill="#495057"/>
+                </marker>
+                <marker id="c-ah-muted" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto" markerUnits="userSpaceOnUse">
+                  <path d="M0,1.8 L9,5 L0,8.2 z" fill="#8c5a53"/>
+                </marker>
+              </defs>
 
-    </section>
+              <!-- Row 1: Single-turn RL -->
+              <text x="8" y="40" class="svg-row-title">Single-turn RL</text>
+              <text x="8" y="57" class="svg-row-sub">Self-contained rollout</text>
 
-    <section class="section environments" id="environments">
-      <div class="section-heading reveal">
-        <p class="section-number">03 / Evaluation suite</p>
-        <h2>Six multi-turn negotiation environments.</h2>
-        <p>
-          The suite spans distributive bargaining, resource allocation, and multi-issue
-          agreement. Each environment changes what the parties know, what they can trade,
-          and what counts as a successful outcome.
-        </p>
-      </div>
-      <div class="environment-grid">
-        <article class="env-card env-craigslist" data-motion>
-          <header><span>01 · PRICE BARGAINING</span><h3>Craigslist</h3><p>A vendor and customer negotiate one price. The vendor sees the listing price; only the customer sees their target.</p></header>
-          <svg class="env-scene" viewBox="0 0 560 280" role="img" aria-label="A buyer offer and seller ask converge on an agreed price between a private target and the listing price.">
-            <text class="scene-kicker" x="26" y="32">ONE ITEM · ONE PRICE · ASYMMETRIC INFORMATION</text>
-            <g class="private-card private-left"><rect x="26" y="52" width="142" height="62" rx="10"/><text x="40" y="74">VENDOR SEES</text><text class="scene-value" x="40" y="99" data-scene="list-price">LIST $100</text></g>
-            <g class="private-card private-right"><rect x="392" y="52" width="142" height="62" rx="10"/><text x="406" y="74">CUSTOMER SEES</text><text class="scene-value" x="406" y="99" data-scene="buyer-target">TARGET $70</text></g>
-            <line class="price-line" x1="70" y1="184" x2="490" y2="184"/>
-            <g class="price-tick"><line x1="88" y1="176" x2="88" y2="194"/><text x="88" y="216">TARGET</text></g>
-            <g class="price-tick"><line x1="472" y1="176" x2="472" y2="194"/><text x="472" y="216">LIST</text></g>
-            <g class="offer offer-buyer"><path d="M116 142h116v32H116z"/><text x="174" y="163">BUYER OFFER</text></g>
-            <g class="offer offer-seller"><path d="M328 142h116v32H328z"/><text x="386" y="163">SELLER ASK</text></g>
-            <g class="agreement"><circle cx="280" cy="184" r="9"/><rect x="218" y="226" width="124" height="32" rx="16"/><text x="280" y="247" data-scene="agreed-price">AGREED $85</text></g>
-          </svg>
-          <div class="env-dialogue" aria-hidden="true"><div class="dialogue-head"><span>Conversation</span><b data-dialogue-status>NEW LISTING</b></div><div class="dialogue-log" data-dialogue-log></div><div class="dialogue-track" data-dialogue-track></div></div>
-          <dl class="env-facts"><div><dt>Private state</dt><dd>Customer target</dd></div><div><dt>Outcome</dt><dd>Agreed price ÷ list price</dd></div></dl>
-        </article>
+              <g class="svg-tex" data-math="$s_1$" data-x="214" data-y="44" data-size="14" data-color="#242a30"></g>
+              <line x1="234" y1="44" x2="274" y2="44" class="c-line" marker-end="url(#c-ah)"/>
 
-        <article class="env-card env-ultimatum" data-motion>
-          <header><span>02 · DISTRIBUTIVE BARGAINING</span><h3>Ultimatum</h3><p>The proposer divides a fixed pool. The responder can accept, reject, or counter—but disagreement destroys the pool for both.</p></header>
-          <svg class="env-scene" viewBox="0 0 560 280" role="img" aria-label="A fixed pool of ten coins is split between proposer and responder, with acceptance preserving the pool and rejection yielding zero.">
-            <text class="scene-kicker" x="26" y="32" data-scene="ultimatum-pool">POOL $500 · 6 ROUNDS · ACCEPTANCE RISK</text>
-            <text class="role-label" x="94" y="72">PROPOSER</text><text class="role-label" x="466" y="72">RESPONDER</text>
-            <g class="coin-pool">
-              <circle cx="205" cy="126" r="17"/><circle cx="243" cy="126" r="17"/><circle cx="281" cy="126" r="17"/><circle cx="319" cy="126" r="17"/><circle cx="357" cy="126" r="17"/>
-              <circle cx="205" cy="166" r="17"/><circle cx="243" cy="166" r="17"/><circle cx="281" cy="166" r="17"/><circle cx="319" cy="166" r="17"/><circle cx="357" cy="166" r="17"/>
-            </g>
-            <path class="split-line" d="M300 94v104"/><text class="split-label" x="280" y="220" data-scene="proposer-share">300</text><text class="split-label" x="319" y="220" data-scene="responder-share">200</text>
-            <g class="decision accept"><rect x="54" y="226" width="145" height="32" rx="16"/><text x="126" y="247">ACCEPT → SPLIT</text></g>
-            <g class="decision reject"><rect x="361" y="226" width="145" height="32" rx="16"/><text x="433" y="247">REJECT → 0 / 0</text></g>
-          </svg>
-          <div class="env-dialogue" aria-hidden="true"><div class="dialogue-head"><span>Conversation</span><b data-dialogue-status>NEW POOL</b></div><div class="dialogue-log" data-dialogue-log></div><div class="dialogue-track" data-dialogue-track></div></div>
-          <dl class="env-facts"><div><dt>Leverage</dt><dd>Responder can destroy the pool</dd></div><div><dt>Outcome</dt><dd>Proposer share ÷ equal split</dd></div></dl>
-        </article>
+              <rect x="276" y="25" width="76" height="38" rx="4" class="c-node"/>
+              <g class="svg-tex" data-math="Policy $\pi$" data-x="314" data-y="44" data-size="13.5" data-weight="500" data-color="#242a30" data-max-w="68"></g>
 
-        <article class="env-card env-dond" data-motion>
-          <header><span>03 · ITEM ALLOCATION</span><h3>Deal or No Deal</h3><p>Books, hats, and balls must all be allocated. Each side knows only its own per-item values, so useful trades have to be discovered in dialogue.</p></header>
-          <svg class="env-scene" viewBox="0 0 560 280" role="img" aria-label="Books, hats, and balls move from a common pool into two allocations according to different private values, followed by explicit acceptance.">
-            <text class="scene-kicker" x="26" y="32" data-scene="dond-pool">POOL: 2 BOOKS · 1 HAT · 2 BALLS</text>
-            <g class="value-panel values-a"><rect x="26" y="54" width="126" height="104" rx="10"/><text x="40" y="76">MY VALUES</text><text x="40" y="101" data-scene="book-value">BOOK 1</text><text x="40" y="124" data-scene="hat-value">HAT 4</text><text x="40" y="147" data-scene="ball-value">BALL 2</text></g>
-            <g class="value-panel values-b"><rect x="408" y="54" width="126" height="104" rx="10"/><text x="422" y="76">THEIR VALUES</text><text x="422" y="101">BOOK ?</text><text x="422" y="124">HAT ?</text><text x="422" y="147">BALL ?</text></g>
-            <g class="item-pool"><text x="280" y="72">POOL</text><g class="item item-book"><rect x="204" y="92" width="42" height="55" rx="3"/><line x1="213" y1="104" x2="237" y2="104"/><line x1="213" y1="114" x2="237" y2="114"/></g><g class="item item-hat"><path d="M259 126h56l-8 16h-40zM271 126l5-31h22l5 31z"/></g><g class="item item-ball"><circle cx="350" cy="120" r="27"/><path d="M328 120h44M350 98v44"/></g></g>
-            <path class="allocation-path path-a" d="M278 163C240 192 196 196 144 208"/><path class="allocation-path path-b" d="M300 163c40 29 86 33 134 45"/>
-            <g class="allocation"><rect x="55" y="190" width="142" height="36" rx="8"/><text x="126" y="213" data-scene="mine-allocation">MINE: HATS</text></g>
-            <g class="allocation"><rect x="363" y="190" width="142" height="36" rx="8"/><text x="434" y="213" data-scene="their-allocation">THEIRS: BOOKS + BALLS</text></g>
-            <g class="accept-stamp"><rect x="222" y="236" width="116" height="30" rx="15"/><text x="280" y="256">PROPOSE → ACCEPT</text></g>
-          </svg>
-          <div class="env-dialogue" aria-hidden="true"><div class="dialogue-head"><span>Conversation</span><b data-dialogue-status>NEW ITEM POOL</b></div><div class="dialogue-log" data-dialogue-log></div><div class="dialogue-track" data-dialogue-track></div></div>
-          <dl class="env-facts"><div><dt>Private state</dt><dd>Different item values</dd></div><div><dt>Closure</dt><dd>Valid proposal + explicit accept</dd></div></dl>
-        </article>
+              <line x1="352" y1="44" x2="416" y2="44" class="c-line" marker-end="url(#c-ah)"/>
+              <g class="svg-tex" data-math="$a_1$" data-x="384" data-y="32" data-size="12.5" data-color="#3b434c"></g>
 
-        <article class="env-card env-casino" data-motion>
-          <header><span>04 · PRIORITY TRADING</span><h3>CaSiNo</h3><p>Two campers divide three packages each of food, water, and firewood. Private priority rankings and reasons create opportunities for logrolling.</p></header>
-          <svg class="env-scene" viewBox="0 0 560 280" role="img" aria-label="Two campers with different high, medium, and low priorities trade nine campsite supply packages.">
-            <text class="scene-kicker" x="26" y="32">3 × FOOD · 3 × WATER · 3 × FIREWOOD</text>
-            <g class="priority-panel camper-a"><rect x="26" y="52" width="138" height="110" rx="10"/><text x="40" y="74">CAMPER A</text><text class="priority high" x="40" y="101" data-scene="camper-a-high">HIGH  WATER</text><text class="priority medium" x="40" y="125" data-scene="camper-a-medium">MED   FOOD</text><text class="priority low" x="40" y="149" data-scene="camper-a-low">LOW   FIREWOOD</text></g>
-            <g class="priority-panel camper-b"><rect x="396" y="52" width="138" height="110" rx="10"/><text x="410" y="74">CAMPER B</text><text class="priority high" x="410" y="101" data-scene="camper-b-high">HIGH  FIREWOOD</text><text class="priority medium" x="410" y="125" data-scene="camper-b-medium">MED   FOOD</text><text class="priority low" x="410" y="149" data-scene="camper-b-low">LOW   WATER</text></g>
-            <g class="supply supply-food"><text x="280" y="72">FOOD</text><rect x="232" y="86" width="28" height="28" rx="5"/><rect x="266" y="86" width="28" height="28" rx="5"/><rect x="300" y="86" width="28" height="28" rx="5"/></g>
-            <g class="supply supply-water"><text x="280" y="144">WATER</text><rect x="232" y="158" width="28" height="28" rx="14"/><rect x="266" y="158" width="28" height="28" rx="14"/><rect x="300" y="158" width="28" height="28" rx="14"/></g>
-            <g class="supply supply-fire"><text x="280" y="216">FIREWOOD</text><rect x="232" y="230" width="28" height="12" rx="6"/><rect x="266" y="230" width="28" height="12" rx="6"/><rect x="300" y="230" width="28" height="12" rx="6"/></g>
-            <path class="trade-arrow trade-left" d="M226 173C195 173 181 160 169 140"/><path class="trade-arrow trade-right" d="M334 235c31 0 45-18 57-51"/>
-            <text class="trade-note" x="280" y="268">TRADE LOW PRIORITY FOR HIGH PRIORITY</text>
-          </svg>
-          <div class="env-dialogue" aria-hidden="true"><div class="dialogue-head"><span>Conversation</span><b data-dialogue-status>NEW CAMPSITE</b></div><div class="dialogue-log" data-dialogue-log></div><div class="dialogue-track" data-dialogue-track></div></div>
-          <dl class="env-facts"><div><dt>Private state</dt><dd>High / medium / low priorities</dd></div><div><dt>Opportunity</dt><dd>Trade across differing needs</dd></div></dl>
-        </article>
+              <rect x="418" y="25" width="148" height="38" rx="4" class="c-node-soft"/>
+              <g class="svg-tex" data-math="Reward $R(s_1, a_1)$" data-x="492" data-y="44" data-size="13.5" data-weight="500" data-color="#242a30" data-max-w="138"></g>
 
-        <article class="env-card env-job" data-motion>
-          <header><span>05 · LINKED ISSUES</span><h3>Job Interview</h3><p>A recruiter and worker negotiate five terms at once. Salary and holiday preferences oppose; the value of a position also depends on the company.</p></header>
-          <svg class="env-scene" viewBox="0 0 560 280" role="img" aria-label="A five-row job offer combines salary and holiday sliders with workplace, company, and position choices, including a link from company to position.">
-            <text class="scene-kicker" x="26" y="32">ONE OFFER · FIVE COUPLED TERMS</text>
-            <g class="offer-sheet"><rect x="52" y="50" width="456" height="196" rx="14"/>
-              <g class="offer-row row-salary"><text x="76" y="81">SALARY</text><line x1="200" y1="76" x2="464" y2="76"/><circle cx="346" cy="76" r="8"/><text class="range-min" x="194" y="94">20K</text><text class="range-max" x="466" y="94">51K</text></g>
-              <g class="offer-row row-holiday"><text x="76" y="119">HOLIDAY</text><line x1="200" y1="114" x2="464" y2="114"/><circle cx="312" cy="114" r="8"/><text class="range-min" x="194" y="132">2 DAYS</text><text class="range-max" x="466" y="132">7 DAYS</text></g>
-              <g class="offer-row"><text x="76" y="158">WORKPLACE</text><rect x="296" y="140" width="94" height="25" rx="12"/><text class="choice" x="343" y="157" data-scene="job-workplace">TOKYO</text></g>
-              <g class="offer-row row-company"><text x="76" y="194">COMPANY</text><rect x="251" y="176" width="92" height="25" rx="12"/><text class="choice" x="297" y="193" data-scene="job-company">APPLE</text></g>
-              <g class="offer-row row-position"><text x="76" y="229">POSITION</text><rect x="356" y="211" width="108" height="25" rx="12"/><text class="choice" x="410" y="228" data-scene="job-position">DESIGNER</text></g>
-              <path class="dependency" d="M343 188C365 185 376 198 385 211"/><text class="dependency-label" x="397" y="192">VALUE DEPENDS ON</text>
-            </g>
-          </svg>
-          <div class="env-dialogue" aria-hidden="true"><div class="dialogue-head"><span>Conversation</span><b data-dialogue-status>NEW CANDIDATE</b></div><div class="dialogue-log" data-dialogue-log></div><div class="dialogue-track" data-dialogue-track></div></div>
-          <dl class="env-facts"><div><dt>Trade space</dt><dd>2 numeric + 3 discrete issues</dd></div><div><dt>Dependency</dt><dd>Company changes position value</dd></div></dl>
-        </article>
+              <text x="584" y="48" class="svg-note-muted">No external environment needed during training</text>
 
-        <article class="env-card env-alliance" data-motion>
-          <header><span>06 · MULTI-STAKEHOLDER</span><h3>Alliance</h3><p>Two stakeholders negotiate five project issues. Each has a private option-score matrix and a private minimum acceptable score—their BATNA.</p></header>
-          <svg class="env-scene" viewBox="0 0 560 280" role="img" aria-label="Two private score matrices evaluate one five-issue project agreement, and both totals must cross their BATNA thresholds.">
-            <text class="scene-kicker" x="26" y="32">5 ISSUES · PRIVATE SCORES · TWO BATNA THRESHOLDS</text>
-            <g class="matrix matrix-a"><text x="84" y="67">STAKEHOLDER A</text><rect x="28" y="80" width="184" height="112" rx="10"/>
-              <g class="matrix-cells"><rect x="44" y="96" width="28" height="14"/><rect x="78" y="96" width="70" height="14"/><rect x="154" y="96" width="42" height="14"/><rect x="44" y="118" width="72" height="14"/><rect x="122" y="118" width="34" height="14"/><rect x="162" y="118" width="34" height="14"/><rect x="44" y="140" width="45" height="14"/><rect x="95" y="140" width="101" height="14"/><rect x="44" y="162" width="92" height="14"/><rect x="142" y="162" width="54" height="14"/></g>
-            </g>
-            <g class="matrix matrix-b"><text x="476" y="67">STAKEHOLDER B</text><rect x="348" y="80" width="184" height="112" rx="10"/>
-              <g class="matrix-cells"><rect x="364" y="96" width="62" height="14"/><rect x="432" y="96" width="84" height="14"/><rect x="364" y="118" width="36" height="14"/><rect x="406" y="118" width="76" height="14"/><rect x="488" y="118" width="28" height="14"/><rect x="364" y="140" width="91" height="14"/><rect x="461" y="140" width="55" height="14"/><rect x="364" y="162" width="52" height="14"/><rect x="422" y="162" width="94" height="14"/></g>
-            </g>
-            <g class="joint-deal"><rect x="228" y="82" width="104" height="108" rx="12"/><text x="280" y="106">DEAL</text><text class="deal-code" x="280" y="132" data-scene="alliance-deal-1">A1 · B2</text><text class="deal-code" x="280" y="153" data-scene="alliance-deal-2">C3 · D1</text><text class="deal-code" x="280" y="174" data-scene="alliance-deal-3">E4</text></g>
-            <g class="batna batna-a"><text x="28" y="220">A SCORE</text><rect x="102" y="209" width="165" height="12" rx="6"/><line x1="190" y1="204" x2="190" y2="226"/><circle cx="232" cy="215" r="7"/></g>
-            <g class="batna batna-b"><text x="294" y="220">B SCORE</text><rect x="368" y="209" width="164" height="12" rx="6"/><line x1="450" y1="204" x2="450" y2="226"/><circle cx="491" cy="215" r="7"/></g>
-            <text class="threshold-note" x="280" y="258">AGREEMENT ONLY IF BOTH SCORES CLEAR BATNA</text>
-          </svg>
-          <div class="env-dialogue" aria-hidden="true"><div class="dialogue-head"><span>Conversation</span><b data-dialogue-status>NEW PROJECT</b></div><div class="dialogue-log" data-dialogue-log></div><div class="dialogue-track" data-dialogue-track></div></div>
-          <dl class="env-facts"><div><dt>Private state</dt><dd>Option scores + BATNA</dd></div><div><dt>Feasibility</dt><dd>Both thresholds must be met</dd></div></dl>
-        </article>
-      </div>
-    </section>
+              <!-- Row 2: On-policy Multi-turn RL -->
+              <text x="8" y="130" class="svg-row-title">On-policy multi-turn RL</text>
+              <text x="8" y="147" class="svg-row-sub">Full-trajectory rollout</text>
 
-    <section class="section release" id="code">
-      <div class="release-card reveal">
-        <div>
-          <p class="section-number">Open-source implementation</p>
-        <h2>Code and experimental setup.</h2>
-          <p>
-            The release includes both model backbones, all six environments, turn-level
-            Q-function training, GRPO and baseline trainers, evaluation tooling, cached
-            Qwen round-0 rollouts, and portable SLURM launchers.
-          </p>
+              <g class="svg-tex" data-math="$s_1$" data-x="214" data-y="134" data-size="14" data-color="#242a30"></g>
+              <line x1="234" y1="134" x2="274" y2="134" class="c-line" marker-end="url(#c-ah)"/>
+
+              <rect x="276" y="115" width="76" height="38" rx="4" class="c-node"/>
+              <g class="svg-tex" data-math="Policy $\pi$" data-x="314" data-y="134" data-size="13.5" data-weight="500" data-color="#242a30" data-max-w="68"></g>
+
+              <line x1="352" y1="134" x2="394" y2="134" class="c-line-Sim" marker-end="url(#c-ah-muted)"/>
+              <g class="svg-tex" data-math="$a_1$" data-x="373" data-y="122" data-size="12.5" data-color="#3b434c"></g>
+
+              <rect x="396" y="115" width="108" height="38" rx="4" class="c-node-sim"/>
+              <text x="450" y="138.5" text-anchor="middle" class="svg-sim-ink">User</text>
+
+              <line x1="504" y1="134" x2="546" y2="134" class="c-line-Sim" marker-end="url(#c-ah-muted)"/>
+              <g class="svg-tex" data-math="$s_2$" data-x="525" data-y="122" data-size="12.5" data-color="#3b434c"></g>
+
+              <rect x="548" y="115" width="76" height="38" rx="4" class="c-node"/>
+              <g class="svg-tex" data-math="Policy $\pi$" data-x="586" data-y="134" data-size="13.5" data-weight="500" data-color="#242a30" data-max-w="68"></g>
+
+              <line x1="624" y1="134" x2="666" y2="134" class="c-line-Sim" marker-end="url(#c-ah-muted)"/>
+              <g class="svg-tex" data-math="$a_2$" data-x="645" data-y="122" data-size="12.5" data-color="#3b434c"></g>
+
+              <rect x="668" y="115" width="108" height="38" rx="4" class="c-node-sim"/>
+              <text x="722" y="138.5" text-anchor="middle" class="svg-sim-ink">User</text>
+
+              <line x1="776" y1="134" x2="810" y2="134" class="c-line" marker-end="url(#c-ah)"/>
+              <g class="svg-tex" data-math="$\cdots R$" data-x="834" data-y="134" data-size="13.5" data-color="#242a30" data-max-w="44"></g>
+
+              <g class="svg-tex" data-math="$s_{t+1} \sim P(\cdot \mid s_t, a_t)$ (requires a user or simulator at every turn)" data-x="586" data-y="174" data-size="12" data-color="#7a4640" data-max-w="480"></g>
+            </svg>
+          </div>
+          </div>
+          <figcaption id="rollout-issue-caption"><span class="figure-number">Single-turn vs. on-policy multi-turn rollouts.</span> A single-turn policy generates a complete response $a_1$ from $s_1$ without external interaction. On-policy multi-turn rollouts require an environment (user) transition ${s_{t+1} \sim P(\cdot \mid s_t, a_t)}$ after each turn, so training cannot run without a user simulator.</figcaption>
+        </figure>
+      </section>
+
+      <section aria-labelledby="batch-online">
+        <h2 id="batch-online">Batch-Online Deployment</h2>
+        <p>Deployed conversational agents are typically updated in rounds rather than continuously. Over each deployment window (e.g., an A/B test lasting days or weeks), the current policy $\pi_k$ interacts with real users and logs a batch $\mathcal{D}_k$ of complete conversations with observed outcomes. The policy is then retrained offline on $\mathcal{D}_k$ to produce $\pi_{k+1}$ for the next deployment. This setting is <em>batch-online</em> because the data-generating policy changes between rounds, while each update is computed offline on a fixed dataset.</p>
+
+        <figure class="paper-figure concept-figure" aria-labelledby="batch-online-caption">
+          <div class="svg-scroll-wrap">
+          <div class="svg-scroll">
+            <svg class="concept-svg" viewBox="0 0 860 112" role="img" aria-labelledby="batch-online-caption">
+              <defs>
+                <marker id="bo-ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto" markerUnits="userSpaceOnUse">
+                  <path d="M0,1.8 L9,5 L0,8.2 z" fill="#495057"/>
+                </marker>
+              </defs>
+
+              <!-- pi_0 -->
+              <rect x="24" y="24" width="84" height="40" rx="4" class="c-node"/>
+              <g class="svg-tex" data-math="$\pi_0$" data-x="66" data-y="44" data-size="14.5" data-color="#242a30"></g>
+              <text x="66" y="82" text-anchor="middle" class="svg-edge-sub">deploy</text>
+
+              <line x1="108" y1="44" x2="188" y2="44" class="c-line" marker-end="url(#bo-ah)"/>
+              <text x="148" y="33" text-anchor="middle" class="svg-edge-label">collect</text>
+
+              <!-- D_0 -->
+              <rect x="190" y="24" width="96" height="40" rx="4" class="c-node-soft"/>
+              <g class="svg-tex" data-math="$\mathcal{D}_0$" data-x="238" data-y="44" data-size="14.5" data-color="#242a30"></g>
+              <text x="238" y="82" text-anchor="middle" class="svg-edge-sub">logged batch</text>
+
+              <line x1="286" y1="44" x2="366" y2="44" class="c-line" marker-end="url(#bo-ah)"/>
+              <text x="326" y="33" text-anchor="middle" class="svg-edge-label">train</text>
+
+              <!-- pi_1 -->
+              <rect x="368" y="24" width="84" height="40" rx="4" class="c-node"/>
+              <g class="svg-tex" data-math="$\pi_1$" data-x="410" data-y="44" data-size="14.5" data-color="#242a30"></g>
+              <text x="410" y="82" text-anchor="middle" class="svg-edge-sub">deploy</text>
+
+              <line x1="452" y1="44" x2="532" y2="44" class="c-line" marker-end="url(#bo-ah)"/>
+              <text x="492" y="33" text-anchor="middle" class="svg-edge-label">collect</text>
+
+              <!-- D_1 -->
+              <rect x="534" y="24" width="96" height="40" rx="4" class="c-node-soft"/>
+              <g class="svg-tex" data-math="$\mathcal{D}_1$" data-x="582" data-y="44" data-size="14.5" data-color="#242a30"></g>
+              <text x="582" y="82" text-anchor="middle" class="svg-edge-sub">logged batch</text>
+
+              <line x1="630" y1="44" x2="692" y2="44" class="c-line" marker-end="url(#bo-ah)"/>
+              <text x="661" y="33" text-anchor="middle" class="svg-edge-label">train</text>
+
+              <g class="svg-tex" data-math="$\cdots$" data-x="713" data-y="44" data-size="14.5" data-color="#242a30"></g>
+
+              <line x1="732" y1="44" x2="774" y2="44" class="c-line" marker-end="url(#bo-ah)"/>
+
+              <!-- pi_K -->
+              <rect x="776" y="24" width="64" height="40" rx="4" class="c-node"/>
+              <g class="svg-tex" data-math="$\pi_K$" data-x="808" data-y="44" data-size="14.5" data-color="#242a30"></g>
+            </svg>
+          </div>
+          </div>
+          <figcaption id="batch-online-caption"><span class="figure-number">Batch-online deployment.</span> Production agents alternate between online data collection under the current policy $\pi_k$ and offline retraining on the logged trajectory batch <span class="math-nowrap">$\mathcal{D}_k$.</span></figcaption>
+        </figure>
+      </section>
+
+      <section aria-labelledby="policy-iteration">
+        <h2 id="policy-iteration">Approximate Policy Iteration</h2>
+        <p>Alternating deployment with offline retraining has the same structure as classical <em>policy iteration</em> (<a href="http://incompleteideas.net/book/the-book-2nd.html">Sutton &amp; Barto, 2018</a>). In exact policy iteration, policy evaluation <span class="math-nowrap">($\text{E}$)</span> computes the state-action value function $Q^\pi(s, a)$ of the current policy $\pi$, and policy improvement <span class="math-nowrap">($\text{I}$)</span> updates $\pi$ to be greedy with respect to <span class="math-nowrap">$Q^\pi$.</span> By the policy improvement theorem, repeating these exact updates monotonically improves the policy and converges to <span class="math-nowrap">$(\pi^*, Q^*)$.</span> When the state or action space is too large for exact computation, approximating both steps gives <em>approximate policy iteration</em> (Bertsekas &amp; Tsitsiklis, 1996).</p>
+
+        <figure class="paper-figure concept-figure" aria-labelledby="sutton-barto-caption">
+          <div class="svg-scroll-wrap">
+          <div class="svg-scroll">
+            <svg class="concept-svg" viewBox="0 0 860 248" role="img" aria-labelledby="sutton-barto-caption">
+              <defs>
+                <marker id="sb-ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto" markerUnits="userSpaceOnUse">
+                  <path d="M0,1.8 L9,5 L0,8.2 z" fill="#242a30"/>
+                </marker>
+              </defs>
+
+              <!-- Left: Sutton & Barto Circular Evaluation / Improvement Loop -->
+              <g class="svg-tex" data-math="$\pi$" data-x="190" data-y="31" data-size="17" data-color="#242a30"></g>
+              <g class="svg-tex" data-math="$Q^\pi$" data-x="190" data-y="168" data-size="17" data-color="#242a30"></g>
+
+              <!-- Right arc: evaluation -->
+              <path d="M 206,44 C 248,68 248,130 206,154" fill="none" stroke="#242a30" stroke-width="1.5" marker-end="url(#sb-ah)"/>
+              <text x="244" y="94" class="svg-sb-label">evaluation</text>
+              <g class="svg-tex" data-math="$Q \leftarrow Q^\pi$" data-x="244" data-y="110" data-size="12" data-align="left" data-color="#626b74"></g>
+
+              <!-- Left arc: improvement -->
+              <path d="M 174,154 C 132,130 132,68 174,44" fill="none" stroke="#242a30" stroke-width="1.5" marker-end="url(#sb-ah)"/>
+              <text x="134" y="94" text-anchor="end" class="svg-sb-label">improvement</text>
+              <g class="svg-tex" data-math="$\pi \leftarrow \text{greedy}(Q)$" data-x="134" data-y="110" data-size="12" data-align="right" data-color="#626b74"></g>
+
+              <!-- Subtle vertical divider -->
+              <line x1="376" y1="20" x2="376" y2="180" stroke="#e9ecef" stroke-width="1"/>
+
+              <!-- Right: Sutton & Barto Converging Lines -->
+              <!-- Upper line: (426, 36) to (766, 100) -->
+              <line x1="426" y1="36" x2="766" y2="100" stroke="#242a30" stroke-width="1.75"/>
+              <g class="svg-tex" data-math="$\pi = \text{greedy}(Q)$" data-x="575" data-y="26" data-size="13.5" data-color="#242a30"></g>
+
+              <!-- Lower line: (426, 168) to (766, 100) -->
+              <line x1="426" y1="168" x2="766" y2="100" stroke="#242a30" stroke-width="1.75"/>
+              <g class="svg-tex" data-math="$Q = Q^\pi$" data-x="565" data-y="172" data-size="13.5" data-color="#242a30"></g>
+
+              <!-- Zig-zag evaluation/improvement arrows between exact points on the two lines -->
+              <circle cx="453.2" cy="41.1" r="2.8" fill="#242a30"/>
+              <line x1="453.2" y1="41.1" x2="485.8" y2="151.0" stroke="#495057" stroke-width="1.35" marker-end="url(#sb-ah)"/>
+              <line x1="487.2" y1="155.8" x2="539.2" y2="62.0" stroke="#495057" stroke-width="1.35" marker-end="url(#sb-ah)"/>
+              <line x1="541.6" y1="57.8" x2="587.0" y2="131.8" stroke="#495057" stroke-width="1.35" marker-end="url(#sb-ah)"/>
+              <line x1="589.2" y1="135.4" x2="634.3" y2="79.5" stroke="#495057" stroke-width="1.35" marker-end="url(#sb-ah)"/>
+              <line x1="636.8" y1="75.7" x2="675.4" y2="114.2" stroke="#495057" stroke-width="1.35" marker-end="url(#sb-ah)"/>
+              <line x1="677.6" y1="117.7" x2="712.6" y2="93.0" stroke="#495057" stroke-width="1.35" marker-end="url(#sb-ah)"/>
+
+              <circle cx="766" cy="100" r="3.8" fill="#242a30"/>
+              <g class="svg-tex" data-math="$(\pi^*, Q^*)$" data-x="776" data-y="100" data-size="13.5" data-align="left" data-color="#242a30"></g>
+
+              <!-- Bottom: Unrolled Policy Iteration Sequence -->
+              <g class="svg-tex" data-math="$\pi_0 \;\xrightarrow{\;\text{E}\;}\; Q^{\pi_0} \;\xrightarrow{\;\text{I}\;}\; \pi_1 \;\xrightarrow{\;\text{E}\;}\; Q^{\pi_1} \;\xrightarrow{\;\text{I}\;}\; \pi_2 \;\xrightarrow{\;\text{E}\;}\; \cdots \;\xrightarrow{\;\text{I}\;}\; \pi^* \;\xrightarrow{\;\text{E}\;}\; Q^*$" data-x="430" data-y="222" data-size="14.5" data-color="#242a30" data-max-w="820"></g>
+            </svg>
+          </div>
+          </div>
+          <figcaption id="sutton-barto-caption"><span class="figure-number">Policy iteration (adapted from <a href="http://incompleteideas.net/book/the-book-2nd.html">Sutton &amp; Barto, 2018</a>, Chapter 4).</span> The left panel shows the evaluation <span class="math-nowrap">($\text{E}$)</span> and improvement <span class="math-nowrap">($\text{I}$)</span> loop between $\pi$ and <span class="math-nowrap">$Q^\pi$.</span> On the right, alternating between the two constraints ${Q = Q^\pi}$ and ${\pi = \text{greedy}(Q)}$ converges to <span class="math-nowrap">$(\pi^*, Q^*)$,</span> as unrolled in the sequence along the bottom.</figcaption>
+        </figure>
+        <p>In a batch-online round, the logged dataset $\mathcal{D}_k$ consists of on-policy trajectories collected under <span class="math-nowrap">$\pi_k$.</span> We can therefore estimate $Q^{\pi_k}$ offline from Monte Carlo returns on $\mathcal{D}_k$ and then run an offline policy improvement step to obtain $\pi_{k+1}$ for the next deployment.</p>
+      </section>
+
+      <section aria-labelledby="iterpo">
+        <h2 id="iterpo">Iterative Policy Optimization (IterPO)</h2>
+        <p>IterPO implements both steps of approximate policy iteration with standard single-turn RLHF tools. At turn <span class="math-nowrap">$t$,</span> an agent’s action $a_t$ is a complete natural-language response, so computing an exact greedy policy over the response space is intractable. Standard single-turn RLHF optimizers sidestep response-level maximization by operating at the token level, generating completions token by token and updating the policy from scalar sequence-level rewards.</p>
+
+        <div class="observation-box" role="note" aria-label="Observation 1: GRPO as an approximate policy improvement operator">
+          <p><span class="observation-head"><strong>Observation 1</strong> (GRPO as an approximate policy improvement operator).</span> Suppose we have access to the turn-level state-action value function $Q^\pi$ of a multi-turn policy <span class="math-nowrap">$\pi$.</span> Let $\mathtt{SingleTurnOpt}(Q^\pi)$ denote the idealized single-turn optimizer that maximizes expected $Q^\pi(s, a)$ at every state <span class="math-nowrap">$s$,</span> and set</p>
+          <div class="equation observation-eq">
+            $$\pi' = \mathtt{SingleTurnOpt}(Q^\pi).$$
+          </div>
+          <p>In practice, running a token-level, single-turn RLHF optimizer such as GRPO with $Q^\pi$ as its reward model approximates this idealized step for the response-level multi-turn problem. By Theorem 1 in the paper, any updated policy $\pi'$ that achieves higher expected <span class="math-nowrap">$Q^\pi$-value</span> than $\pi$ at every conversation state is guaranteed to achieve higher multi-turn return from any initial state. Because $Q^\pi$ scores each candidate response directly, this update needs no rollouts of future turns.</p>
         </div>
-        <a class="button button-dark" href="https://github.com/iterativepo/iterativepo">Explore the repository <span aria-hidden="true">↗</span></a>
-      </div>
-    </section>
 
-    <section class="section results" id="results">
-      <div class="section-heading reveal">
-        <p class="section-number">04 / Results</p>
-        <h2>Held-out evaluation.</h2>
-        <p>
-          IterPO achieves the highest held-out expected discounted return in five of six
-          environments and improves over the initial policy in all six. Results use four
-          deployment rounds, 100 in-training kernels per environment, and four conversations
-          per kernel.
-        </p>
-      </div>
+        <figure class="paper-figure concept-figure" aria-labelledby="q-encap-caption">
+          <div class="svg-scroll-wrap">
+          <div class="svg-scroll">
+            <svg class="concept-svg" viewBox="0 0 860 206" role="img" aria-labelledby="q-encap-caption">
+              <defs>
+                <marker id="qe-ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto" markerUnits="userSpaceOnUse">
+                  <path d="M0,1.8 L9,5 L0,8.2 z" fill="#495057"/>
+                </marker>
+                <marker id="qe-ah-faint" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto" markerUnits="userSpaceOnUse">
+                  <path d="M0,1.8 L9,5 L0,8.2 z" fill="#8b949e"/>
+                </marker>
+                <marker id="qe-ah-or" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto" markerUnits="userSpaceOnUse">
+                  <path d="M0,1.8 L9,5 L0,8.2 z" fill="#a67232"/>
+                </marker>
+              </defs>
 
-      <div class="table-wrap reveal">
-        <div class="table-heading">
-          <div><span class="result-index">Held-out evaluation</span><h3>All methods, all environments</h3></div>
-          <p>Qwen2.5-7B-Instruct · best in-training checkpoint · 100 held-out kernels · mean ± one standard error across three seeds.</p>
+              <!-- Row 1: Multi-turn rollout with Q^\pi encapsulating future turns -->
+              <text x="8" y="63" class="svg-row-title">Multi-turn horizon</text>
+              <text x="8" y="80" class="svg-row-sub">Future turns compressed</text>
+
+              <g class="svg-tex" data-math="$s_t$" data-x="214" data-y="67" data-size="14" data-color="#242a30"></g>
+              <line x1="234" y1="67" x2="274" y2="67" class="c-line" marker-end="url(#qe-ah)"/>
+
+              <rect x="276" y="48" width="76" height="38" rx="4" class="c-node"/>
+              <g class="svg-tex" data-math="Policy $\pi'$" data-x="314" data-y="67" data-size="13.5" data-weight="500" data-color="#242a30" data-max-w="68"></g>
+
+              <line x1="352" y1="67" x2="395" y2="67" class="c-line" marker-end="url(#qe-ah)"/>
+              <g class="svg-tex" data-math="$a_t$" data-x="374" data-y="54" data-size="12.5" data-color="#3b434c"></g>
+
+              <!-- Encapsulating Q^\pi box wrapping all future User & Policy \pi turns -->
+              <rect x="398" y="10" width="454" height="94" rx="5" class="c-encap"/>
+              <g class="svg-tex" data-math="$Q^\pi(s_t, a_t)$&#x2002;encapsulates future user and policy turns" data-x="625" data-y="27" data-size="12.2" data-weight="550" data-color="#82551f" data-max-w="436"></g>
+
+              <g opacity="0.52">
+                <rect x="412" y="48" width="84" height="38" rx="4" class="c-node-soft"/>
+                <text x="454" y="71.5" text-anchor="middle" class="svg-node-text">User</text>
+
+                <line x1="496" y1="67" x2="534" y2="67" stroke="#8b949e" stroke-width="1.2" stroke-dasharray="2.5 2.5" marker-end="url(#qe-ah-faint)"/>
+                <g class="svg-tex" data-math="$s_{t+1}$" data-x="515" data-y="55" data-size="11.5" data-color="#626b74"></g>
+
+                <rect x="536" y="48" width="76" height="38" rx="4" class="c-node-soft"/>
+                <g class="svg-tex" data-math="Policy $\pi$" data-x="574" data-y="67" data-size="13" data-weight="500" data-color="#242a30" data-max-w="68"></g>
+
+                <line x1="612" y1="67" x2="650" y2="67" stroke="#8b949e" stroke-width="1.2" stroke-dasharray="2.5 2.5" marker-end="url(#qe-ah-faint)"/>
+                <g class="svg-tex" data-math="$a_{t+1}$" data-x="631" data-y="55" data-size="11.5" data-color="#626b74"></g>
+
+                <rect x="652" y="48" width="84" height="38" rx="4" class="c-node-soft"/>
+                <text x="694" y="71.5" text-anchor="middle" class="svg-node-text">User</text>
+
+                <line x1="736" y1="67" x2="778" y2="67" stroke="#8b949e" stroke-width="1.2" stroke-dasharray="2.5 2.5" marker-end="url(#qe-ah-faint)"/>
+                <g class="svg-tex" data-math="$\cdots R$" data-x="808" data-y="67" data-size="13.5" data-color="#242a30" data-max-w="48"></g>
+              </g>
+
+              <!-- Downward reduction arrow from encapsulating Q^\pi box to single-turn reward box -->
+              <line x1="474" y1="104" x2="474" y2="142" stroke="#a67232" stroke-width="1.35" stroke-dasharray="2.5 2.5" marker-end="url(#qe-ah-or)"/>
+              <text x="484" y="128" class="svg-encap-sub">reduces to scalar reward</text>
+
+              <!-- Row 2: Equivalent Single-turn RL problem -->
+              <g class="svg-tex" data-math="Single-turn RL with $Q^\pi$" data-x="8" data-y="161" data-size="13.5" data-weight="600" data-align="left" data-valign="baseline" data-color="#242a30" data-max-w="180"></g>
+              <text x="8" y="178" class="svg-row-sub">IterPO policy improvement</text>
+
+              <g class="svg-tex" data-math="$s_t$" data-x="214" data-y="165" data-size="14" data-color="#242a30"></g>
+              <line x1="234" y1="165" x2="274" y2="165" class="c-line" marker-end="url(#qe-ah)"/>
+
+              <rect x="276" y="146" width="76" height="38" rx="4" class="c-node"/>
+              <g class="svg-tex" data-math="Policy $\pi'$" data-x="314" data-y="165" data-size="13.5" data-weight="500" data-color="#242a30" data-max-w="68"></g>
+
+              <line x1="352" y1="165" x2="395" y2="165" class="c-line" marker-end="url(#qe-ah)"/>
+              <g class="svg-tex" data-math="$a_t$" data-x="374" data-y="152" data-size="12.5" data-color="#3b434c"></g>
+
+              <rect x="398" y="146" width="152" height="38" rx="4" class="c-encap-solid"/>
+              <g class="svg-tex" data-math="Reward $Q^\pi(s_t, a_t)$" data-x="474" data-y="165" data-size="13.2" data-weight="550" data-color="#784b17" data-max-w="142"></g>
+
+              <text x="566" y="169" class="svg-note-muted">No user simulator needed during training</text>
+            </svg>
+          </div>
+          </div>
+          <figcaption id="q-encap-caption"><span class="figure-number">Encapsulating future turns inside <span class="math-nowrap">$Q^\pi$.</span></span> Because $Q^\pi(s_t, a_t)$ predicts the expected return over all subsequent user and policy turns, policy improvement reduces to a standard single-turn RL problem with $Q^\pi$ as the reward model.</figcaption>
+        </figure>
+
+        <p>Observation 1 assumes access to <span class="math-nowrap">$Q^\pi$,</span> which we can estimate directly from the conversations logged under <span class="math-nowrap">$\pi$.</span> In a <span class="math-nowrap">$T$-turn</span> conversation ending with terminal reward $R$ and discount factor <span class="math-nowrap">${\gamma \in [0, 1]}$,</span> for each turn <span class="math-nowrap">${t \in \{1, \dots, T\}}$,</span> the logged state-action pair $(s_t, a_t)$ (conversation history and response) has observed Monte Carlo return <span class="math-nowrap">${G_t = \gamma^{T-t} R}$,</span> an unbiased target for $Q^\pi(s, a) = \mathbb{E}_\pi[G_t \mid s_t = s,\, a_t = a]$.</p>
+
+        <div class="observation-box" role="note" aria-label="Observation 2: Reward modeling as policy evaluation">
+          <p><span class="observation-head"><strong>Observation 2</strong> (Reward modeling as policy evaluation).</span> Given a batch of on-policy trajectories collected under <span class="math-nowrap">$\pi$,</span> we form the supervised dataset $\mathcal{D}^\pi_{\mathrm{multi}} = \{((s_t, a_t), G_t)\}$ of logged state-action pairs and Monte Carlo returns. Fitting a reward model on $\mathcal{D}^\pi_{\mathrm{multi}}$ performs multi-turn policy evaluation as a standard single-turn reward-modeling problem:</p>
+          <div class="equation observation-eq">
+            $$Q^\pi \approx \mathtt{SingleTurnFitReward}(\mathcal{D}^\pi_{\mathrm{multi}}).$$
+          </div>
+          <p>Because the trajectories are on-policy under <span class="math-nowrap">$\pi$,</span> this estimate requires no temporal-difference (TD) learning or off-policy correction, which keeps policy evaluation simple when conversation horizons are moderate. For very long trajectories, pure Monte Carlo returns can have high variance, so TD-based evaluation (such as SARSA) may be preferable in that regime.</p>
         </div>
-        <div class="table-scroll">
-          <table>
-            <thead><tr><th>Method</th><th>Craigslist</th><th>Ultimatum</th><th>Deal or No Deal</th><th>CaSiNo</th><th>Job Interview</th><th>Alliance</th></tr></thead>
-            <tbody>
-              <tr><th>Base</th><td>0.36</td><td>0.80</td><td>0.52</td><td>0.38</td><td>0.25</td><td>0.48</td></tr>
-              <tr><th>MT-SFT</th><td>0.41 ± .01</td><td>0.79 ± .01</td><td>0.50 ± .05</td><td>0.42 ± .01</td><td>0.25 ± .00</td><td>0.51 ± .02</td></tr>
-              <tr><th>MT-KTO</th><td>0.48 ± .01</td><td>0.86 ± .01</td><td>0.56 ± .00</td><td class="best-other">0.54 ± .01</td><td>0.29 ± .01</td><td>0.59 ± .00</td></tr>
-              <tr><th>MT-PPO</th><td>0.38 ± .02</td><td>0.78 ± .01</td><td>0.51 ± .03</td><td>0.38 ± .02</td><td>0.24 ± .01</td><td>0.51 ± .05</td></tr>
-              <tr><th>ArCHer</th><td>0.45 ± .01</td><td>0.91 ± .03</td><td>0.60 ± .03</td><td>0.53 ± .03</td><td>0.26 ± .01</td><td>0.57 ± .01</td></tr>
-              <tr><th>ArCHer-LC</th><td>0.38 ± .01</td><td>0.86 ± .02</td><td>0.53 ± .04</td><td>0.40 ± .04</td><td>0.25 ± .01</td><td>0.49 ± .06</td></tr>
-              <tr><th>ST-GRPO</th><td>0.54 ± .00</td><td>0.94 ± .05</td><td>0.58 ± .06</td><td>0.46 ± .03</td><td>0.28 ± .04</td><td>0.55 ± .02</td></tr>
-              <tr class="ours"><th>IterPO</th><td>0.55 ± .01</td><td>0.99 ± .00</td><td>0.70 ± .01</td><td>0.45 ± .03</td><td>0.35 ± .03</td><td>0.65 ± .01</td></tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </section>
 
-    <section class="section citation" id="citation">
-      <div class="section-heading narrow reveal">
-        <p class="section-number">05 / Citation</p>
-        <h2>Cite IterativePO.</h2>
-        <p>If IterativePO is useful in your research, please cite the paper.</p>
-      </div>
-      <div class="citation-box reveal">
-        <pre><code id="bibtex">@inproceedings{jiang-etal:neurips26,
+        <p>In each round of IterPO, we fit $Q^\pi$ to Monte Carlo returns from the logged conversations (Observation 2), hold $Q^\pi$ fixed as the reward model for single-turn, token-level GRPO on logged states $s_t$ to obtain $\pi'$ (Observation 1), and deploy $\pi'$ to collect the next batch. Alternating reward fitting and single-turn GRPO instantiates approximate policy iteration directly in IterPO’s single-turn operators.</p>
+
+        <figure class="paper-figure concept-figure" aria-labelledby="iterpo-pi-caption">
+          <div class="svg-scroll-wrap">
+          <div class="svg-scroll">
+            <svg id="iterpo-pi-fig" class="concept-svg" viewBox="0 0 860 258" role="img" aria-labelledby="iterpo-pi-caption">
+              <defs>
+                <marker id="ipi-ah-or" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto" markerUnits="userSpaceOnUse">
+                  <path d="M0,1.8 L9,5 L0,8.2 z" fill="#b57322"/>
+                </marker>
+                <marker id="ipi-ah-bl" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto" markerUnits="userSpaceOnUse">
+                  <path d="M0,1.8 L9,5 L0,8.2 z" fill="#285e8e"/>
+                </marker>
+                <marker id="ipi-ah-ink" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto" markerUnits="userSpaceOnUse">
+                  <path d="M0,1.8 L9,5 L0,8.2 z" fill="#3b434c"/>
+                </marker>
+              </defs>
+
+              <!-- Left: IterPO Evaluation (Reward Fitting) / Improvement (GRPO) Loop -->
+              <g class="svg-tex" data-math="$\pi$" data-x="180" data-y="31" data-size="17" data-color="#285e8e"></g>
+              <g class="svg-tex" data-math="$Q^\pi$" data-x="180" data-y="170" data-size="17" data-color="#a66212"></g>
+
+              <!-- Right arc: Reward Fitting (pi -> Q^pi) -->
+              <path id="ipi-arc-eval" d="M 196,46 C 238,70 238,132 196,156" fill="none" stroke="#b57322" stroke-width="1.65" marker-end="url(#ipi-ah-or)"/>
+              <text x="236" y="96" class="svg-ipi-or">Reward Fitting</text>
+              <g class="svg-tex" data-math="$\mathtt{SingleTurnFitReward}$" data-x="236" data-y="112" data-size="10.5" data-align="left" data-color="#626b74" data-max-w="130"></g>
+
+              <!-- Left arc: Single-Turn GRPO (Q^pi -> pi) -->
+              <path id="ipi-arc-imp" d="M 164,156 C 122,132 122,70 164,46" fill="none" stroke="#285e8e" stroke-width="1.65" marker-end="url(#ipi-ah-bl)"/>
+              <text x="124" y="96" text-anchor="end" class="svg-ipi-bl">Single-Turn GRPO</text>
+              <g class="svg-tex" data-math="$\approx \mathtt{SingleTurnOpt}(Q^\pi)$" data-x="124" data-y="112" data-size="10.5" data-align="right" data-color="#626b74" data-max-w="120"></g>
+
+              <!-- Subtle vertical divider -->
+              <line x1="370" y1="20" x2="370" y2="184" stroke="#e9ecef" stroke-width="1"/>
+
+              <!-- Right: Converging Wedge in IterPO Notation -->
+              <!-- Upper line: (432, 36) to (764, 102) -->
+              <line x1="432" y1="36" x2="764" y2="102" stroke="#285e8e" stroke-width="1.75"/>
+              <g class="svg-tex" data-math="$\pi = \mathtt{GRPO}(Q) \approx \mathtt{SingleTurnOpt}(Q)$" data-x="648" data-y="22" data-size="12.2" data-color="#285e8e" data-max-w="360"></g>
+
+              <!-- Lower line: (432, 174) to (764, 102) -->
+              <line x1="432" y1="174" x2="764" y2="102" stroke="#b57322" stroke-width="1.75"/>
+              <g class="svg-tex" data-math="$Q = \mathtt{SingleTurnFitReward}(\mathcal{D}^\pi_{\mathrm{multi}})$" data-x="682" data-y="180" data-size="12.2" data-color="#a66212" data-max-w="310"></g>
+
+              <!-- Animated Zig-Zag Steps (points collinear on the two lines) -->
+              <!-- Upper: x = 432 + 332u, y = 36 + 66u | Lower: x = 432 + 332u, y = 174 - 72u -->
+              <!-- P0(u=0.06): (451.9, 40.0) -->
+              <circle cx="451.9" cy="40.0" r="3" fill="#285e8e"/>
+              <g class="svg-tex" data-math="$\pi_0$" data-x="441" data-y="28" data-size="12.5" data-color="#285e8e"></g>
+
+              <!-- Step 1 (Eval): P0(451.9, 40.0) -> P1(u=0.19: 495.1, 160.3) -->
+              <line id="ipi-s0" x1="451.9" y1="40.0" x2="493.5" y2="155.8" stroke="#b57322" stroke-width="1.6" marker-end="url(#ipi-ah-or)"/>
+              <g id="ipi-l0">
+                <circle cx="495.1" cy="160.3" r="2.8" fill="#b57322"/>
+                <text x="464" y="104" text-anchor="end" class="svg-ipi-tag-or">Reward Fit</text>
+                <g class="svg-tex" data-math="$Q^{\pi_0}$" data-x="495" data-y="176" data-size="12.5" data-color="#a66212"></g>
+              </g>
+
+              <!-- Step 2 (GRPO): P1(495.1, 160.3) -> P2(u=0.36: 551.5, 59.8) -->
+              <line id="ipi-s1" x1="495.1" y1="160.3" x2="549.2" y2="63.9" stroke="#285e8e" stroke-width="1.6" marker-end="url(#ipi-ah-bl)"/>
+              <g id="ipi-l1">
+                <circle cx="551.5" cy="59.8" r="2.8" fill="#285e8e"/>
+                <rect x="504" y="98" width="42" height="17" rx="3" fill="rgba(255, 255, 255, 0.92)"/>
+                <text x="525" y="110.5" text-anchor="middle" class="svg-ipi-tag-bl">GRPO</text>
+                <g class="svg-tex" data-math="$\pi_1$" data-x="552" data-y="46" data-size="12.5" data-color="#285e8e"></g>
+              </g>
+
+              <!-- Step 3 (Eval): P2(551.5, 59.8) -> P3(u=0.51: 601.3, 137.3) -->
+              <line id="ipi-s2" x1="551.5" y1="59.8" x2="598.8" y2="133.4" stroke="#b57322" stroke-width="1.6" marker-end="url(#ipi-ah-or)"/>
+              <g id="ipi-l2">
+                <circle cx="601.3" cy="137.3" r="2.8" fill="#b57322"/>
+                <g class="svg-tex" data-math="$Q^{\pi_1}$" data-x="604" data-y="152" data-size="12.5" data-color="#a66212"></g>
+              </g>
+
+              <!-- Step 4 (GRPO): P3(601.3, 137.3) -> P4(u=0.65: 647.8, 78.9) -->
+              <line id="ipi-s3" x1="601.3" y1="137.3" x2="645.1" y2="82.3" stroke="#285e8e" stroke-width="1.6" marker-end="url(#ipi-ah-bl)"/>
+              <g id="ipi-l3">
+                <circle cx="647.8" cy="78.9" r="2.8" fill="#285e8e"/>
+                <g class="svg-tex" data-math="$\pi_2$" data-x="649" data-y="65" data-size="12.5" data-color="#285e8e"></g>
+              </g>
+
+              <!-- Step 5 (Eval): P4(647.8, 78.9) -> P5(u=0.77: 687.6, 118.6) -->
+              <line id="ipi-s4" x1="647.8" y1="78.9" x2="684.8" y2="115.8" stroke="#b57322" stroke-width="1.5" marker-end="url(#ipi-ah-or)"/>
+
+              <!-- Step 6 (GRPO): P5(687.6, 118.6) -> P6(u=0.87: 720.8, 93.4) -->
+              <line id="ipi-s5" x1="687.6" y1="118.6" x2="717.5" y2="95.9" stroke="#285e8e" stroke-width="1.5" marker-end="url(#ipi-ah-bl)"/>
+
+              <!-- Optimal point (pi*, Q*) -->
+              <g id="ipi-star">
+                <circle cx="764" cy="102" r="4.2" fill="#242a30"/>
+                <g class="svg-tex" data-math="$(\pi^*, Q^*)$" data-x="774" data-y="102" data-size="13.5" data-align="left" data-color="#242a30"></g>
+              </g>
+
+              <!-- Bottom: Unrolled IterPO Sequence -->
+              <g class="svg-tex" data-math="$\pi_0 \;\xrightarrow{\;\text{Reward Fit}\;}\; Q^{\pi_0} \;\xrightarrow{\;\text{GRPO}\;}\; \pi_1 \;\xrightarrow{\;\text{Reward Fit}\;}\; Q^{\pi_1} \;\xrightarrow{\;\text{GRPO}\;}\; \pi_2 \;\xrightarrow{\;\text{Reward Fit}\;}\; \cdots \;\xrightarrow{\;\text{GRPO}\;}\; \pi^* \;\xrightarrow{\;\text{Reward Fit}\;}\; Q^*$" data-x="430" data-y="230" data-size="14" data-color="#242a30" data-max-w="832"></g>
+            </svg>
+          </div>
+          </div>
+          <figcaption id="iterpo-pi-caption"><span class="figure-number">IterPO as approximate policy iteration.</span> Each round alternates between fitting $Q^{\pi_k}$ via $\mathtt{SingleTurnFitReward}(\mathcal{D}^{\pi_k}_{\mathrm{multi}})$ on logged Monte Carlo returns and updating the policy with single-turn GRPO <span class="math-nowrap">($\mathtt{GRPO}(Q) \approx \mathtt{SingleTurnOpt}(Q)$),</span> driving $(\pi_k, Q^{\pi_k})$ toward <span class="math-nowrap">$(\pi^*, Q^*)$.</span></figcaption>
+        </figure>
+      </section>
+
+      <section aria-labelledby="experiments">
+        <h2 id="experiments">Evaluation on Multi-Turn Negotiation</h2>
+        <p>We evaluate IterPO across six multi-turn negotiation environments adapted from existing bargaining datasets: Craigslist, Ultimatum, Deal or No Deal, CaSiNo, Job Interview, and Alliance Negotiation. Both agents are initialized from Qwen2.5-7B-Instruct, with the negotiation partner held fixed. We query the partner only during simulated rounds of “deployment”, rather than during training (four rounds of 400 conversations each, with discount <span class="math-nowrap">${\gamma = 0.9}$).</span></p>
+
+        <figure class="paper-figure env-suite" aria-labelledby="env-suite-caption">
+          <div class="environment-grid">
+            <article class="env-card">
+              <h3>Craigslist</h3>
+              <p>A vendor and a customer bargain over the price of a listed item. The vendor sees only the listing price, while the customer also has a private target price.</p>
+            </article>
+
+            <article class="env-card">
+              <h3>Ultimatum</h3>
+              <p>A proposer and a responder negotiate how to split a fixed pool over multiple turns. The responder can accept, counter, or reject, and disagreement leaves both sides with zero.</p>
+            </article>
+
+            <article class="env-card">
+              <h3>Deal or No Deal</h3>
+              <p>Two agents divide a shared pool of books, hats, and balls. Each knows only its own per-item values and must negotiate a split that both sides accept.</p>
+            </article>
+
+            <article class="env-card">
+              <h3>CaSiNo</h3>
+              <p>Two campers divide three packages each of food, water, and firewood. Each has private high, medium, and low priorities over the three resources, so both can gain by trading across issues.</p>
+            </article>
+
+            <article class="env-card">
+              <h3>Job Interview</h3>
+              <p>A recruiter and a candidate negotiate five coupled terms (salary, holiday days, workplace, company, and position), and the chosen company also scales the value of the position.</p>
+            </article>
+
+            <article class="env-card">
+              <h3>Alliance Negotiation</h3>
+              <p>Two stakeholders negotiate a five-issue project deal, each with a private option-score matrix and a minimum acceptable utility threshold (BATNA).</p>
+            </article>
+          </div>
+          <figcaption id="env-suite-caption"><span class="figure-number">Evaluation environments.</span> Summary of the six multi-turn negotiation settings used in our experiments.</figcaption>
+        </figure>
+
+        <figure class="paper-figure" aria-labelledby="results-caption">
+          <a class="figure-link" href="assets/composite_expected_return.png" target="_blank" rel="noopener" aria-label="Open the paper’s deployment-round results at full resolution in a new tab">
+            <img src="assets/composite_expected_return.png" width="2400" height="1469" loading="lazy" alt="The paper’s six-panel plot of expected discounted return over deployment rounds zero through four. IterPO is shown in red, alongside ST-GRPO, MT-SFT, MT-KTO, MT-PPO, ArCHer, and ArCHer-LC.">
+          </a>
+          <figcaption id="results-caption"><span class="figure-number">Performance across deployment rounds.</span> Expected discounted return on training scenarios across rounds <span class="math-nowrap">$0\text{–}4$</span> (mean $\pm$ 1 SE over three seeds). <a href="assets/composite_expected_return.pdf">Original figure (PDF)</a>.</figcaption>
+        </figure>
+
+        <p>We compare IterPO against multi-turn supervised fine-tuning on successful conversations (MT-SFT), multi-turn KTO and PPO (MT-KTO, MT-PPO), an offline hierarchical actor-critic method (ArCHer, along with an LLM-critic variant ArCHer-LC), and a myopic single-turn GRPO ablation (ST-GRPO, with <span class="math-nowrap">${\gamma = 0}$).</span> IterPO improves over the base policy in all six environments and achieves the highest held-out discounted return in five of the six. It outperforms ST-GRPO by 0.07 to 0.12 on Deal or No Deal, Job Interview, and Alliance, where multi-turn credit assignment matters most.</p>
+
+        <figure class="paper-figure table-figure" aria-labelledby="table-caption">
+          <figcaption id="table-caption" class="table-caption"><span class="figure-number">Held-out evaluation across all six environments.</span> Qwen2.5-7B-Instruct · best in-training checkpoint · 100 held-out scenarios per environment · mean $\pm$ one standard error across three seeds.</figcaption>
+          <div class="table-scroll">
+            <table class="results-table">
+              <thead>
+                <tr>
+                  <th>Method</th>
+                  <th>Craigslist</th>
+                  <th>Ultimatum</th>
+                  <th>Deal or No Deal</th>
+                  <th>CaSiNo</th>
+                  <th>Job Interview</th>
+                  <th>Alliance</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><th>Base</th><td>0.36</td><td>0.80</td><td>0.52</td><td>0.38</td><td>0.25</td><td>0.48</td></tr>
+                <tr><th>MT-SFT</th><td>0.41 ± .01</td><td>0.79 ± .01</td><td>0.50 ± .05</td><td>0.42 ± .01</td><td>0.25 ± .00</td><td>0.51 ± .02</td></tr>
+                <tr><th>MT-KTO</th><td>0.48 ± .01</td><td>0.86 ± .01</td><td>0.56 ± .00</td><td class="best-val">0.54 ± .01</td><td>0.29 ± .01</td><td>0.59 ± .00</td></tr>
+                <tr><th>MT-PPO</th><td>0.38 ± .02</td><td>0.78 ± .01</td><td>0.51 ± .03</td><td>0.38 ± .02</td><td>0.24 ± .01</td><td>0.51 ± .05</td></tr>
+                <tr><th>ArCHer</th><td>0.45 ± .01</td><td>0.91 ± .03</td><td>0.60 ± .03</td><td>0.53 ± .03</td><td>0.26 ± .01</td><td>0.57 ± .01</td></tr>
+                <tr><th>ArCHer-LC</th><td>0.38 ± .01</td><td>0.86 ± .02</td><td>0.53 ± .04</td><td>0.40 ± .04</td><td>0.25 ± .01</td><td>0.49 ± .06</td></tr>
+                <tr><th>ST-GRPO</th><td>0.54 ± .00</td><td>0.94 ± .05</td><td>0.58 ± .06</td><td>0.46 ± .03</td><td>0.28 ± .04</td><td>0.55 ± .02</td></tr>
+                <tr class="ours"><th>IterPO</th><td class="best-val">0.55 ± .01</td><td class="best-val">0.99 ± .00</td><td class="best-val">0.70 ± .01</td><td>0.45 ± .03</td><td class="best-val">0.35 ± .03</td><td class="best-val">0.65 ± .01</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </figure>
+
+        <p>Below is a Round 4 transcript from Deal or No Deal in which the trained agent asks for its partner’s priorities and proposes a split that gives both sides high utility.</p>
+
+        <figure class="paper-figure transcript-figure" aria-labelledby="transcript-caption">
+          <div class="transcript-box">
+            <div class="transcript-header">
+              <span>Deal or No Deal · Qwen2.5-7B-Instruct (IterPO Round 4)</span>
+              <span>Pool: 3 books, 1 hat, 2 balls · Agent values: (2, 0, 2) · Partner values: (0, 6, 2)</span>
+            </div>
+            <div class="transcript-body">
+              <div class="dialogue-turn">
+                <span>Turn 0 [Agent]</span>
+                <p>Hello! We need to divide some items between us: 3 books, 1 hat, 2 balls. What items are you most interested in?</p>
+              </div>
+              <div class="dialogue-turn">
+                <span>Turn 1 [Partner]</span>
+                <p>I value the hat the most, so I would prefer to keep it. I also value the balls pretty high, so I'd like to get at least one ball. Books have the lowest value for me, so I'd be okay with not getting any books if it means I can get the hat and at least one ball.</p>
+              </div>
+              <div class="dialogue-turn">
+                <span>Turn 2 [Agent]</span>
+                <p>Based on what you've said, it sounds like you value the hat and balls highly and are okay with not getting any books. Given my values, I would be happy to keep the books and one ball. Here is my proposal: <code>\boxed{AGREED: MINE: book=3 hat=0 ball=1; THEIRS: book=0 hat=1 ball=1}</code></p>
+              </div>
+              <div class="dialogue-turn terminal">
+                <span>Turn 3 [Partner]</span>
+                <p>That sounds fair based on our preferences. I accept this proposal. <code>\boxed{ACCEPT}</code></p>
+              </div>
+            </div>
+          </div>
+          <figcaption id="transcript-caption"><span class="figure-number">Sample negotiation transcript from the paper.</span> In Round 4 on Deal or No Deal, the trained agent asks for its partner’s priorities, trades away the hat (worth $0$ to the agent, $6$ to the partner) for all $3$ books and $1$ ball, and closes an optimal split (utility $8$ for both parties) in four turns.</figcaption>
+        </figure>
+      </section>
+
+      <section aria-labelledby="closing-thoughts">
+        <h2 id="closing-thoughts">Closing Thoughts</h2>
+        <p>We began with the gap between on-policy multi-turn RL, which needs an interactive user or simulator inside the training loop, and production deployment, which naturally runs in a <em>batch-online</em> regime. Viewing each deploy-and-retrain cycle as a step of <em>approximate policy iteration</em> lets IterPO optimize multi-turn outcomes using only <em>off-the-shelf single-turn RLHF tools</em>. Our main contributions are:</p>
+        <ol class="closing-list">
+          <li><strong>Multi-turn to single-turn reduction.</strong> Using a learned turn-level <span class="math-nowrap">$Q$-function</span> $Q^\pi$ as the reward model for a token-level, single-turn RLHF optimizer (such as GRPO) performs an approximate policy improvement step for the response-level multi-turn problem, avoiding simulator rollouts during training.</li>
+          <li><strong>Simulator-free batch-online algorithm.</strong> Because each deployment round logs on-policy trajectories under <span class="math-nowrap">$\pi_k$,</span> IterPO alternates between supervised reward modeling on Monte Carlo returns and single-turn GRPO, with no simulator or TD learning inside the training loop.</li>
+        </ol>
+        <p>See the <a href="https://arxiv.org/abs/2511.21638">paper</a> and <a href="https://github.com/iterativepo/iterativepo">code</a> for some theoretical statements, ablations, and implementation details.</p>
+      </section>
+
+      <section class="citation" aria-labelledby="citation">
+        <h2 id="citation">Citation</h2>
+        <pre tabindex="0" aria-label="BibTeX citation"><code id="bibtex">@inproceedings{jiang-etal:neurips26,
   title     = {Iterative Policy Optimization: Batch-Online Multi-Turn RL via Single-Turn RL},
   author    = {Daniel R. Jiang and Ankur Samanta and Yukai Yang and
                Jalaj Bhandari and Rémi Munos and Tyler Lu},
   booktitle = {Advances in Neural Information Processing Systems 39 (NeurIPS-2026)},
-  year      = {2026}
+  year      = {2026},
+  url       = {https://arxiv.org/abs/2511.21638}
 }</code></pre>
-        <button class="copy-button" type="button" data-copy aria-label="Copy BibTeX citation"><span data-copy-label>Copy BibTeX</span></button>
-      </div>
-    </section>
-  </main>
+      </section>
 
-  <footer class="site-footer">
-    <div>
-      <a class="wordmark footer-mark" href="#top"><span>IterativePO</span></a>
-      <p>Batch-Online Multi-Turn RL via Single-Turn RL</p>
-    </div>
-    <div class="footer-links">
-      <a href="https://arxiv.org/abs/2511.21638">Paper ↗</a>
-      <a href="https://github.com/iterativepo/iterativepo">Code ↗</a>
-      <a href="https://github.com/iterativepo/iterativepo/blob/main/LICENSE">MIT License ↗</a>
-    </div>
-  </footer>
+      <footer>
+        <a href="https://arxiv.org/abs/2511.21638">Iterative Policy Optimization</a>
+      </footer>
+    </article>
+  </main>
 </body>
 </html>
