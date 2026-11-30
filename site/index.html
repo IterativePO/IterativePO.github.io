@@ -4,10 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#090909">
-  <meta name="description" content="Iterative Policy Optimization (IterPO) learns a step-level Q-function from logged conversations and uses it to improve multi-turn policies without a simulator inside the training loop.">
+  <meta name="description" content="Iterative Policy Optimization (IterPO) learns a turn-level Q-function from logged conversations and uses it to improve multi-turn policies without a simulator inside the training loop.">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Iterative Policy Optimization: Batch-Online Multi-Turn RL via Single-Turn RL">
-  <meta property="og:description" content="Learn a step-level Q-function from logged conversations, then use it to improve the policy with IterPO.">
+  <meta property="og:description" content="Learn a turn-level Q-function from logged conversations, then use it to improve the policy with IterPO.">
   <meta property="og:url" content="https://iterativepo.github.io/">
   <meta property="og:image" content="https://iterativepo.github.io/assets/igrpo_method.png">
   <meta name="twitter:card" content="summary_large_image">
@@ -21,7 +21,7 @@
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="site-header" data-header>
     <a class="wordmark" href="#top" aria-label="IterPO home">
-      <span>Multi-turn RL with Step-Level Q-functions</span>
+      <span>Multi-turn RL with Turn-Level Q-functions</span>
     </a>
     <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
       <span></span><span></span><span></span>
@@ -44,7 +44,7 @@
           <p class="eyebrow reveal">Research · Multi-turn reinforcement learning</p>
           <h1 class="reveal">Iterative Policy Optimization: Batch-Online Multi-Turn RL via Single-Turn RL</h1>
           <p class="hero-deck reveal">
-            A step-level Q<sup>π</sup>
+            A turn-level Q<sup>π</sup>
             forecasts the environment’s expected downstream return for each response,
             without simulating possibly random trajectories during policy improvement.
           </p>
@@ -109,10 +109,10 @@
         <p class="section-number">02 / The method</p>
         <h2>Forecast the environment's expected downstream return.</h2>
         <p>
-          At each deployment round, IterPO learns a step-level Q-function Q<sup>π</sup>
+          At each deployment round, IterPO learns a turn-level Q-function Q<sup>π</sup>
           from logged trajectories. It forecasts the expected downstream return from the
           environment for each candidate response.
-          Here, one step is one agent response conditioned on the full conversation history.
+          Here, one turn is one agent response conditioned on the full conversation history.
           IterPO then runs GRPO using Q<sup>π</sup> as the reward model, without querying
           a simulator during policy improvement.
         </p>
@@ -126,7 +126,7 @@
           scrolling="no"
           data-method-visual></iframe>
         <noscript>
-          <img src="assets/igrpo_method.png" alt="IterPO learns a step-level Q-function from logged multi-turn trajectories and uses it as the reward for policy improvement.">
+          <img src="assets/igrpo_method.png" alt="IterPO learns a turn-level Q-function from logged multi-turn trajectories and uses it as the reward for policy improvement.">
         </noscript>
       </div>
 
@@ -253,7 +253,7 @@
           <p class="section-number">Open-source implementation</p>
         <h2>Code and experimental setup.</h2>
           <p>
-            The release includes both model backbones, all six environments, step-level
+            The release includes both model backbones, all six environments, turn-level
             Q-function training, GRPO and baseline trainers, evaluation tooling, cached
             Qwen round-0 rollouts, and portable SLURM launchers.
           </p>
