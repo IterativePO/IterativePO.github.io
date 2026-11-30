@@ -252,7 +252,7 @@
   const badge = el('text', { x: 1018, y: 251, 'text-anchor': 'end', 'font-size': 11, class: 'muted' }, layers.text);
 
   rich(layers.text, 46, 305, [
-    ['Iterative GRPO:', 'b'], [' Run token-level GRPO with ', 'n'],
+    ['Single-turn GRPO:', 'b'], [' Run token-level GRPO with ', 'n'],
     ['Q', 'm'], ['π', 'sup'], [' as the reward.', 'n']
   ], { size: 15.5 });
   const groupLabel = el('text', { x: 370, y: 337, 'text-anchor': 'middle', 'font-size': 12.5 }, layers.text);

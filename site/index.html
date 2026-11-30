@@ -4,12 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#090909">
-  <meta name="description" content="Iterative GRPO learns a step-level Q-function from logged conversations and uses it to improve multi-turn policies without a simulator inside the training loop.">
+  <meta name="description" content="Iterative Policy Optimization (IterPO) learns a step-level Q-function from logged conversations and uses it to improve multi-turn policies without a simulator inside the training loop.">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Iterative Policy Optimization: Batch-Online Multi-Turn RL via Single-Turn RL">
-  <meta property="og:description" content="Learn a step-level Q-function from logged conversations, then use it to improve the policy with Iterative GRPO.">
-  <meta property="og:url" content="https://iterativegrpo.github.io/">
-  <meta property="og:image" content="https://iterativegrpo.github.io/assets/igrpo_method.png">
+  <meta property="og:description" content="Learn a step-level Q-function from logged conversations, then use it to improve the policy with IterPO.">
+  <meta property="og:url" content="https://iterativepo.github.io/">
+  <meta property="og:image" content="https://iterativepo.github.io/assets/igrpo_method.png">
   <meta name="twitter:card" content="summary_large_image">
   <title>Iterative Policy Optimization: Batch-Online Multi-Turn RL via Single-Turn RL</title>
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
@@ -20,7 +20,7 @@
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="site-header" data-header>
-    <a class="wordmark" href="#top" aria-label="Iterative GRPO home">
+    <a class="wordmark" href="#top" aria-label="IterPO home">
       <span>Multi-turn RL with Step-Level Q-functions</span>
     </a>
     <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
@@ -33,7 +33,7 @@
       <a href="#environments">Environments</a>
       <a href="#results">Results</a>
       <a href="#citation">Citation</a>
-      <a class="nav-code" href="https://github.com/IterativeGRPO/IterativeGRPO">Code <span aria-hidden="true">↗</span></a>
+      <a class="nav-code" href="https://github.com/iterativepo/iterativepo">Code <span aria-hidden="true">↗</span></a>
     </nav>
   </header>
 
@@ -50,7 +50,7 @@
           </p>
           <div class="hero-actions reveal">
             <a class="button button-primary" href="https://arxiv.org/abs/2511.21638">Read the paper <span aria-hidden="true">↗</span></a>
-            <a class="button button-secondary" href="https://github.com/IterativeGRPO/IterativeGRPO">View the code <span aria-hidden="true">→</span></a>
+            <a class="button button-secondary" href="https://github.com/iterativepo/iterativepo">View the code <span aria-hidden="true">→</span></a>
           </div>
           <p class="authors reveal">
             Daniel R. Jiang · Ankur Samanta · Yukai Yang · Jalaj Bhandari · Rémi Munos · Tyler Lu
@@ -96,7 +96,7 @@
           <p>Full-trajectory policy optimization requires an interactive environment inside the training loop.</p>
         </article>
         <article class="comparison-card igrpo reveal">
-          <div class="card-label"><span>B</span> Iterative GRPO</div>
+          <div class="card-label"><span>B</span> IterPO</div>
           <h3>Q<sup>π</sup> forecasts the environment's expected downstream return.</h3>
           <div class="q-strip" aria-hidden="true"><i>state</i><i>response</i><b>Q<sup>π</sup></b></div>
           <p>Each candidate response can be scored without a simulator generating the remaining conversation.</p>
@@ -109,11 +109,11 @@
         <p class="section-number">02 / The method</p>
         <h2>Forecast the environment's expected downstream return.</h2>
         <p>
-          At each deployment round, I-GRPO learns a step-level Q-function Q<sup>π</sup>
+          At each deployment round, IterPO learns a step-level Q-function Q<sup>π</sup>
           from logged trajectories. It forecasts the expected downstream return from the
           environment for each candidate response.
           Here, one step is one agent response conditioned on the full conversation history.
-          I-GRPO then runs GRPO using Q<sup>π</sup> as the reward model, without querying
+          IterPO then runs GRPO using Q<sup>π</sup> as the reward model, without querying
           a simulator during policy improvement.
         </p>
       </div>
@@ -121,12 +121,12 @@
       <div class="method-visual reveal">
         <iframe
           src="visual.html"
-          title="Interactive animation of the Iterative GRPO training loop"
+          title="Interactive animation of the IterPO training loop"
           loading="lazy"
           scrolling="no"
           data-method-visual></iframe>
         <noscript>
-          <img src="assets/igrpo_method.png" alt="I-GRPO learns a step-level Q-function from logged multi-turn trajectories and uses it as the reward for policy improvement.">
+          <img src="assets/igrpo_method.png" alt="IterPO learns a step-level Q-function from logged multi-turn trajectories and uses it as the reward for policy improvement.">
         </noscript>
       </div>
 
@@ -258,7 +258,7 @@
             Qwen round-0 rollouts, and portable SLURM launchers.
           </p>
         </div>
-        <a class="button button-dark" href="https://github.com/IterativeGRPO/IterativeGRPO">Explore the repository <span aria-hidden="true">↗</span></a>
+        <a class="button button-dark" href="https://github.com/iterativepo/iterativepo">Explore the repository <span aria-hidden="true">↗</span></a>
       </div>
     </section>
 
@@ -267,7 +267,7 @@
         <p class="section-number">04 / Results</p>
         <h2>Held-out evaluation.</h2>
         <p>
-          I-GRPO achieves the highest held-out expected discounted return in five of six
+          IterPO achieves the highest held-out expected discounted return in five of six
           environments and improves over the initial policy in all six. Results use four
           deployment rounds, 100 in-training kernels per environment, and four conversations
           per kernel.
@@ -290,7 +290,7 @@
               <tr><th>ArCHer</th><td>0.45 ± .01</td><td>0.91 ± .03</td><td>0.60 ± .03</td><td>0.53 ± .03</td><td>0.26 ± .01</td><td>0.57 ± .01</td></tr>
               <tr><th>ArCHer-LC</th><td>0.38 ± .01</td><td>0.86 ± .02</td><td>0.53 ± .04</td><td>0.40 ± .04</td><td>0.25 ± .01</td><td>0.49 ± .06</td></tr>
               <tr><th>ST-GRPO</th><td>0.54 ± .00</td><td>0.94 ± .05</td><td>0.58 ± .06</td><td>0.46 ± .03</td><td>0.28 ± .04</td><td>0.55 ± .02</td></tr>
-              <tr class="ours"><th>I-GRPO</th><td>0.55 ± .01</td><td>0.99 ± .00</td><td>0.70 ± .01</td><td>0.45 ± .03</td><td>0.35 ± .03</td><td>0.65 ± .01</td></tr>
+              <tr class="ours"><th>IterPO</th><td>0.55 ± .01</td><td>0.99 ± .00</td><td>0.70 ± .01</td><td>0.45 ± .03</td><td>0.35 ± .03</td><td>0.65 ± .01</td></tr>
             </tbody>
           </table>
         </div>
@@ -323,8 +323,8 @@
     </div>
     <div class="footer-links">
       <a href="https://arxiv.org/abs/2511.21638">Paper ↗</a>
-      <a href="https://github.com/IterativeGRPO/IterativeGRPO">Code ↗</a>
-      <a href="https://github.com/IterativeGRPO/IterativeGRPO/blob/main/LICENSE">MIT License ↗</a>
+      <a href="https://github.com/iterativepo/iterativepo">Code ↗</a>
+      <a href="https://github.com/iterativepo/iterativepo/blob/main/LICENSE">MIT License ↗</a>
     </div>
   </footer>
 </body>
