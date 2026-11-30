@@ -68,9 +68,9 @@
       <section aria-labelledby="overview">
         <h2 id="overview">Overview</h2>
         <ul class="overview-list">
-          <li>On-policy multi-turn RL requires <em>an external environment to respond</em> after every agent turn. Real users cannot be queried during training, and faithful user simulators are hard to build for bespoke conversational tasks.</li>
-          <li>Production conversational agents instead operate in a <em>batch-online</em> regime, where the deployed policy $\pi_k$ logs a batch of conversations $\mathcal{D}_k$ and is retrained offline before redeployment.</li>
-          <li>This cycle corresponds directly to <em>approximate policy iteration</em>, which alternates between estimating the state-action value function $Q^\pi$ (policy evaluation) and updating the policy to optimize $Q^\pi$ (policy improvement).</li>
+          <li>On-policy multi-turn RL requires <em>an external environment’s response</em> after every agent turn. For example, in conversational settings, real users cannot be queried during training, and faithful user simulators are hard to build for bespoke tasks.</li>
+          <li>Production deployment of conversational agents often operates in a <em>batch-online</em> regime, where the deployed policy $\pi_k$ logs a batch of conversations $\mathcal{D}_k$ and is retrained offline before redeployment.</li>
+          <li>This cycle corresponds naturally to <em>approximate policy iteration</em>, which alternates between estimating the state-action value function $Q^\pi$ (policy evaluation) and updating the policy to optimize $Q^\pi$ (policy improvement).</li>
           <li><a href="https://arxiv.org/abs/2511.21638">Iterative Policy Optimization</a> (IterPO) carries out both steps with <em>off-the-shelf single-turn RLHF tools</em>. In each round, IterPO fits a turn-level <span class="math-nowrap">$Q$-function</span> $Q^\pi$ to Monte Carlo returns via supervised reward modeling and then runs single-turn, token-level GRPO with $Q^\pi$ as the reward model. Neither step requires a user simulator or temporal-difference learning.</li>
         </ul>
 
