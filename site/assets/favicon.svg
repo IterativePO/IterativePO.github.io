@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<defs>
+<marker id="ho" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="4.2" markerHeight="4.2" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,1.2 L10,5 L0,8.8 L2.2,5 z" fill="#e0821c"/></marker>
+<marker id="hb" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="4.2" markerHeight="4.2" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,1.2 L10,5 L0,8.8 L2.2,5 z" fill="#285e8e"/></marker>
+</defs>
+<rect x="0.5" y="0.5" width="63" height="63" rx="14" fill="#ffffff" stroke="#e3e7eb" stroke-width="1"/>
+<line x1="9" y1="13" x2="53" y2="32" stroke="#285e8e" stroke-width="2.0" stroke-linecap="round"/>
+<line x1="9" y1="51" x2="53" y2="32" stroke="#e0821c" stroke-width="2.0" stroke-linecap="round"/>
+<line x1="10.75" y1="15.11" x2="18.91" y2="44.13" stroke="#e0821c" stroke-width="1.35" stroke-linecap="round" marker-end="url(#ho)"/>
+<line x1="20.09" y1="44.93" x2="27.57" y2="23.62" stroke="#285e8e" stroke-width="1.27" stroke-linecap="round" marker-end="url(#hb)"/>
+<line x1="28.97" y1="22.84" x2="34.92" y2="37.19" stroke="#e0821c" stroke-width="1.19" stroke-linecap="round" marker-end="url(#ho)"/>
+<line x1="36.56" y1="37.98" x2="40.92" y2="29.39" stroke="#285e8e" stroke-width="1.11" stroke-linecap="round" marker-end="url(#hb)"/>
+<line x1="42.87" y1="28.59" x2="45.53" y2="32.65" stroke="#e0821c" stroke-width="1.03" stroke-linecap="round" marker-end="url(#ho)"/>
+<circle cx="53" cy="32" r="3.6" fill="#242a30"/>
+</svg>
