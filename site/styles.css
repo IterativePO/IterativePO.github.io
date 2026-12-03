@@ -237,43 +237,43 @@ figcaption { font-size: 14px; line-height: 1.6; color: var(--muted); margin-top:
   height: auto;
   font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
 }
-#fig text { fill: #1f2428; }
-#fig text.or-ink { fill: var(--or-ink); }
-#fig text.bl-ink { fill: var(--bl-ink); }
-#fig text.muted { fill: var(--muted); }
-#fig text.chiptext { fill: var(--tok-ink); }
-#fig text.qtext { fill: var(--qchip-ink); font-weight: 600; }
-#fig text.qtext.atext { fill: #ffffff; }
-#fig text.gtext1 { fill: #ffffff; font-weight: 700; }
-#fig text.gtext0 { fill: #ffffff; font-weight: 700; }
-#fig .panel { fill: var(--panel); }
-#fig .track { fill: var(--track); }
-#fig .tok { fill: var(--tok); }
-#fig .tint1 { fill: var(--or-node); }
-#fig .tint0 { fill: var(--zero); }
-#fig .tpos, #fig .apos { fill: var(--pos); }
-#fig .tneg, #fig .aneg { fill: var(--neg); }
-#fig .div { stroke: #111111; stroke-width: 2; stroke-dasharray: 4 3; }
-#fig .arrow { fill: none; stroke: var(--arrow); stroke-width: 2; stroke-dasharray: 2.5 3.5; transition: stroke 200ms ease, stroke-width 200ms ease; }
-#fig .arrow.active { stroke: var(--blue); stroke-width: 2.4; }
-#fig .ahead { fill: var(--arrow); }
-#fig .aheadA { fill: var(--blue); }
-#fig .orbox { fill: var(--or-fill); stroke: var(--or-stroke); stroke-width: 1.75; stroke-dasharray: 3 3; }
-#fig .blbox { fill: var(--bl-fill); stroke: var(--bl-stroke); stroke-width: 1.75; stroke-dasharray: 3 3; }
-#fig .blbox2 { fill: var(--bl-fill2); stroke: var(--bl-stroke); stroke-width: 1.75; stroke-dasharray: 3 3; }
-#fig .box-active-or { fill: none; stroke: var(--or-node); stroke-width: 2.2; }
-#fig .box-active-bl { fill: none; stroke: var(--bl-node); stroke-width: 2.2; }
-#fig .or-edge line { stroke: var(--or-node); stroke-width: 1.6; }
-#fig .bl-edge line { stroke: var(--bl-node); stroke-width: 1.6; }
-#fig .or-node { fill: var(--or-node); }
-#fig .bl-node { fill: var(--bl-node); }
-#fig .ghost { fill: var(--or-ghost); stroke: #b87c28; stroke-width: 0.9; stroke-dasharray: 2 1.5; }
-#fig .ghostc1 { fill: var(--or-node); stroke: #b87c28; stroke-width: 0.9; stroke-dasharray: 2 1.5; }
-#fig .ghostc0 { fill: #f5d6a7; stroke: #b87c28; stroke-width: 0.9; stroke-dasharray: 2 1.5; }
-#fig .gdiv { stroke: #111111; stroke-width: 1.8; stroke-dasharray: 3 2; }
-#fig .slot { fill: none; stroke: var(--soft); stroke-width: 1; stroke-dasharray: 2 2; }
-#fig .slot.hot { stroke: var(--or-node); stroke-width: 1.6; stroke-dasharray: none; }
-#fig .qchip { fill: var(--or-fill); stroke: var(--or-stroke); stroke-width: 1; }
+.ov-fig text { fill: #1f2428; }
+.ov-fig text.or-ink { fill: var(--or-ink); }
+.ov-fig text.bl-ink { fill: var(--bl-ink); }
+.ov-fig text.muted { fill: var(--muted); }
+.ov-fig text.chiptext { fill: var(--tok-ink); }
+.ov-fig text.qtext { fill: var(--qchip-ink); font-weight: 600; }
+.ov-fig text.qtext.atext { fill: #ffffff; }
+.ov-fig text.gtext1 { fill: #ffffff; font-weight: 700; }
+.ov-fig text.gtext0 { fill: #ffffff; font-weight: 700; }
+.ov-fig .panel { fill: var(--panel); }
+.ov-fig .track { fill: var(--track); }
+.ov-fig .tok { fill: var(--tok); }
+.ov-fig .tint1 { fill: var(--or-node); }
+.ov-fig .tint0 { fill: var(--zero); }
+.ov-fig .tpos, #fig .apos { fill: var(--pos); }
+.ov-fig .tneg, #fig .aneg { fill: var(--neg); }
+.ov-fig .div { stroke: #111111; stroke-width: 2; stroke-dasharray: 4 3; }
+.ov-fig .arrow { fill: none; stroke: var(--arrow); stroke-width: 2; stroke-dasharray: 2.5 3.5; transition: stroke 200ms ease, stroke-width 200ms ease; }
+.ov-fig .arrow.active { stroke: var(--blue); stroke-width: 2.4; }
+.ov-fig .ahead { fill: var(--arrow); }
+.ov-fig .aheadA { fill: var(--blue); }
+.ov-fig .orbox { fill: var(--or-fill); stroke: var(--or-stroke); stroke-width: 1.75; stroke-dasharray: 3 3; }
+.ov-fig .blbox { fill: var(--bl-fill); stroke: var(--bl-stroke); stroke-width: 1.75; stroke-dasharray: 3 3; }
+.ov-fig .blbox2 { fill: var(--bl-fill2); stroke: var(--bl-stroke); stroke-width: 1.75; stroke-dasharray: 3 3; }
+.ov-fig .box-active-or { fill: none; stroke: var(--or-node); stroke-width: 2.2; }
+.ov-fig .box-active-bl { fill: none; stroke: var(--bl-node); stroke-width: 2.2; }
+.ov-fig .or-edge line { stroke: var(--or-node); stroke-width: 1.6; }
+.ov-fig .bl-edge line { stroke: var(--bl-node); stroke-width: 1.6; }
+.ov-fig .or-node { fill: var(--or-node); }
+.ov-fig .bl-node { fill: var(--bl-node); }
+.ov-fig .ghost { fill: var(--or-ghost); stroke: #b87c28; stroke-width: 0.9; stroke-dasharray: 2 1.5; }
+.ov-fig .ghostc1 { fill: var(--or-node); stroke: #b87c28; stroke-width: 0.9; stroke-dasharray: 2 1.5; }
+.ov-fig .ghostc0 { fill: #f5d6a7; stroke: #b87c28; stroke-width: 0.9; stroke-dasharray: 2 1.5; }
+.ov-fig .gdiv { stroke: #111111; stroke-width: 1.8; stroke-dasharray: 3 2; }
+.ov-fig .slot { fill: none; stroke: var(--soft); stroke-width: 1; stroke-dasharray: 2 2; }
+.ov-fig .slot.hot { stroke: var(--or-node); stroke-width: 1.6; stroke-dasharray: none; }
+.ov-fig .qchip { fill: var(--or-fill); stroke: var(--or-stroke); stroke-width: 1; }
 
 .equation {
   margin: 22px 0;
@@ -464,6 +464,30 @@ figcaption { font-size: 14px; line-height: 1.6; color: var(--muted); margin-top:
 }
 .results-table .best-val { font-weight: 700; color: var(--ink); }
 
+/* Wide results table on narrow screens: pin the method column and show a swipe cue. */
+.table-hint { display: none; }
+@media (max-width: 820px) {
+  .table-hint { display: block; margin: 6px 0 0; font-size: 12px; line-height: 1.4; color: var(--muted); text-align: center; }
+  .has-sticky .results-table th:first-child {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    background: var(--bg);
+    box-shadow: inset -1px 0 0 var(--line-soft);
+  }
+  .has-sticky .results-table tr.ours th:first-child {
+    background: linear-gradient(var(--blue-soft), var(--blue-soft)) var(--bg);
+  }
+  .table-scroll.has-sticky {
+    background:
+      linear-gradient(to left, var(--bg) 30%, transparent) 100% 0,
+      radial-gradient(farthest-side at 100% 50%, rgba(36, 42, 48, 0.16), transparent) 100% 0;
+    background-repeat: no-repeat;
+    background-size: 28px 100%, 12px 100%;
+    background-attachment: local, scroll;
+  }
+}
+
 pre { overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 0 0 17px; padding: 18px; background: var(--code-bg); border: 1px solid var(--line-soft); color: var(--ink); font-size: 12px; line-height: 1.65; tab-size: 2; }
 .cite-box { position: relative; }
 .cite-box pre { padding-right: 52px; }
@@ -509,6 +533,7 @@ code { font-family: var(--mono); }
 html[data-theme="dark"] .svg-scroll {
   --ink: #242a30;
   --muted: #626b74;
+  --blue: #285e8e;
   background: #f6f7f8;
   border-radius: 8px;
   padding: 12px 14px 8px;
@@ -522,6 +547,26 @@ html[data-theme="dark"] mjx-container {
 }
 footer { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding-top: 45px; color: var(--muted); font-size: 12px; }
 footer a { color: var(--muted); text-decoration: none; }
+
+/* Phone layouts of the diagrams: the same figures redrawn for a narrow column.
+   The desktop drawing stays as it was; narrow screens swap to the phone one. */
+.fig-mobile { display: none; }
+.phone-svg {
+  display: block;
+  width: 100%;
+  max-width: 430px;
+  height: auto;
+  margin: 0 auto;
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+}
+@media (max-width: 900px) {
+  .wide-swap .fig-desktop { display: none; }
+  .wide-swap .fig-mobile { display: block; }
+}
+@media (max-width: 680px) {
+  .has-mobile .fig-desktop { display: none; }
+  .has-mobile .fig-mobile { display: block; }
+}
 
 @media (max-width: 720px) {
   main { padding: 58px 24px 26px; }
@@ -556,6 +601,21 @@ footer a { color: var(--muted); text-decoration: none; }
   }
   .concept-svg { min-width: 640px; }
   #fig { min-width: 820px; }
+  .has-mobile::after,
+  .wide-swap::after { content: none; }
+  .svg-scroll.fig-mobile {
+    overflow: visible;
+    border: 0;
+    border-radius: 0;
+    padding: 0;
+    background: none;
+  }
+  html[data-theme="dark"] .svg-scroll.fig-mobile {
+    background: #f6f7f8;
+    border-radius: 8px;
+    padding: 12px 8px 8px;
+  }
+  .theme-toggle { position: absolute; }
 }
 
 @media (max-width: 520px) {

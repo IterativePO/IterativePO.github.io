@@ -33,7 +33,7 @@
   <link rel="icon" href="assets/favicon-32.png" type="image/png" sizes="32x32">
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
   <title>Iterative Policy Optimization: Batch-Online Multi-Turn RL via Single-Turn RL</title>
-  <link rel="stylesheet" href="styles.css?v=15">
+  <link rel="stylesheet" href="styles.css?v=16">
   <script>
     window.MathJax = {
       tex: {
@@ -68,7 +68,7 @@
       }
     };
   </script>
-  <script src="script.js?v=15" defer></script>
+  <script src="script.js?v=16" defer></script>
   <script id="MathJax-script" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-svg.js" defer></script>
 </head>
 <body>
@@ -104,9 +104,14 @@
         </ul>
 
         <figure class="paper-figure" aria-labelledby="method-caption">
-          <div class="svg-scroll-wrap">
-          <div class="svg-scroll">
-            <svg id="fig" viewBox="0 0 1200 595" role="img" aria-labelledby="method-caption"></svg>
+          <div class="svg-scroll-wrap wide-swap">
+          <div class="svg-scroll fig-desktop">
+            <svg id="fig" class="ov-fig" viewBox="0 0 1200 595" role="img" aria-labelledby="method-caption"></svg>
+          </div>
+          <div class="svg-scroll fig-mobile">
+<!-- phone:overview -->
+<svg id="fig-m" class="ov-fig phone-svg" viewBox="0 0 360 672" role="img" aria-labelledby="method-caption"></svg>
+<!-- /phone:overview -->
           </div>
           </div>
           <noscript>
@@ -121,8 +126,8 @@
         <p>Many conversational agents are built to drive outcomes that are observed only after a multi-turn interaction ends, so optimizing those outcomes is a long-horizon credit-assignment problem. Standard multi-turn RL methods extend on-policy optimizers such as GRPO or PPO to full <span class="math-nowrap">$T$-turn</span> trajectories $(s_1, a_1, s_2, a_2, \dots, s_T, a_T)$, where $s_t$ is the conversation state at turn $t$ and $a_t$ is the agent’s response. In single-turn RL, the policy samples a complete response on its own. In multi-turn RL, an external environment must supply the next state ${s_{t+1} \sim P(\cdot \mid s_t, a_t)}$ after every response <span class="math-nowrap">$a_t$.</span> Executable environments can fill this role for coding and web agents during training, whereas conversational agents must rely on a user simulator that is hard to build and validate. As we show below, a full simulator is often unnecessary: a value function already carries the information that we need.</p>
 
         <figure class="paper-figure concept-figure" aria-labelledby="rollout-issue-caption">
-          <div class="svg-scroll-wrap">
-          <div class="svg-scroll">
+          <div class="svg-scroll-wrap has-mobile">
+          <div class="svg-scroll fig-desktop">
             <svg class="concept-svg" viewBox="0 0 860 198" role="img" aria-labelledby="rollout-issue-caption">
               <defs>
                 <marker id="c-ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto" markerUnits="userSpaceOnUse">
@@ -149,7 +154,8 @@
               <rect x="418" y="25" width="148" height="38" rx="4" class="c-node-soft"/>
               <g class="svg-tex" data-math="Reward $R(s_1, a_1)$" data-x="492" data-y="44" data-size="13.5" data-weight="500" data-color="#242a30" data-max-w="138"></g>
 
-              <text x="584" y="48" class="svg-note-muted">No external environment needed during training</text>
+              <text x="584" y="41" class="svg-note-muted">No external environment</text>
+              <text x="584" y="57" class="svg-note-muted">needed during training</text>
 
               <!-- Row 2: On-policy Multi-turn RL -->
               <text x="8" y="130" class="svg-row-title">On-policy multi-turn RL</text>
@@ -185,6 +191,50 @@
               <g class="svg-tex" data-math="$s_{t+1} \sim P(\cdot \mid s_t, a_t)$ (requires a user or simulator at every turn)" data-x="586" data-y="174" data-size="12" data-color="#7a4640" data-max-w="480"></g>
             </svg>
           </div>
+          <div class="svg-scroll fig-mobile">
+<!-- phone:rollout -->
+<svg class="phone-svg" viewBox="0 0 360 372" role="img" aria-labelledby="rollout-issue-caption">
+  <defs>
+  <marker id="cm-ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,1.8 L9,5 L0,8.2 z" fill="#495057"/></marker>
+  <marker id="cm-ah-muted" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,1.8 L9,5 L0,8.2 z" fill="#8c5a53"/></marker>
+  </defs>
+  <text x="8" y="18" class="svg-row-title">Single-turn RL</text>
+  <text x="8" y="35" class="svg-row-sub">Self-contained rollout</text>
+  <g class="svg-tex" data-math="$s_1$" data-x="16" data-y="72" data-size="14" data-color="#242a30"></g>
+  <line x1="28" y1="72" x2="62" y2="72" class="c-line" marker-end="url(#cm-ah)"/>
+  <rect x="64" y="53" width="80" height="38" rx="4" class="c-node"/>
+  <g class="svg-tex" data-math="Policy $\pi$" data-x="104" data-y="72" data-size="13.5" data-weight="500" data-max-w="72" data-color="#242a30"></g>
+  <line x1="144" y1="72" x2="184" y2="72" class="c-line" marker-end="url(#cm-ah)"/>
+  <g class="svg-tex" data-math="$a_1$" data-x="164" data-y="60" data-size="12.5" data-color="#3b434c"></g>
+  <rect x="186" y="53" width="150" height="38" rx="4" class="c-node-soft"/>
+  <g class="svg-tex" data-math="Reward $R(s_1, a_1)$" data-x="261" data-y="72" data-size="13.5" data-weight="500" data-max-w="140" data-color="#242a30"></g>
+  <text x="180" y="116" text-anchor="middle" class="svg-note-muted">No external environment needed during training</text>
+  <line x1="8" y1="136" x2="352" y2="136" stroke="#e9ecef" stroke-width="1"/>
+  <text x="8" y="166" class="svg-row-title">On-policy multi-turn RL</text>
+  <text x="8" y="183" class="svg-row-sub">Full-trajectory rollout</text>
+  <g class="svg-tex" data-math="$s_1$" data-x="16" data-y="220" data-size="14" data-color="#242a30"></g>
+  <line x1="28" y1="220" x2="62" y2="220" class="c-line" marker-end="url(#cm-ah)"/>
+  <rect x="64" y="201" width="80" height="38" rx="4" class="c-node"/>
+  <g class="svg-tex" data-math="Policy $\pi$" data-x="104" data-y="220" data-size="13.5" data-weight="500" data-max-w="72" data-color="#242a30"></g>
+  <line x1="144" y1="220" x2="184" y2="220" class="c-line-Sim" marker-end="url(#cm-ah-muted)"/>
+  <g class="svg-tex" data-math="$a_1$" data-x="164" data-y="208" data-size="12.5" data-color="#3b434c"></g>
+  <rect x="186" y="201" width="100" height="38" rx="4" class="c-node-sim"/>
+  <text x="236" y="224.5" text-anchor="middle" class="svg-sim-ink">User</text>
+  <path d="M236,239 V258 H40 V300 H62" class="c-line-Sim" marker-end="url(#cm-ah-muted)"/>
+  <g class="svg-tex" data-math="$s_2$" data-x="51" data-y="288" data-size="12.5" data-color="#3b434c"></g>
+  <rect x="64" y="281" width="80" height="38" rx="4" class="c-node"/>
+  <g class="svg-tex" data-math="Policy $\pi$" data-x="104" data-y="300" data-size="13.5" data-weight="500" data-max-w="72" data-color="#242a30"></g>
+  <line x1="144" y1="300" x2="184" y2="300" class="c-line-Sim" marker-end="url(#cm-ah-muted)"/>
+  <g class="svg-tex" data-math="$a_2$" data-x="164" data-y="288" data-size="12.5" data-color="#3b434c"></g>
+  <rect x="186" y="281" width="100" height="38" rx="4" class="c-node-sim"/>
+  <text x="236" y="304.5" text-anchor="middle" class="svg-sim-ink">User</text>
+  <line x1="286" y1="300" x2="314" y2="300" class="c-line" marker-end="url(#cm-ah)"/>
+  <g class="svg-tex" data-math="$\cdots R$" data-x="334" data-y="300" data-size="13.5" data-max-w="40" data-color="#242a30"></g>
+  <g class="svg-tex" data-math="$s_{t+1} \sim P(\cdot \mid s_t, a_t)$" data-x="180" data-y="342" data-size="12" data-color="#7a4640"></g>
+  <g class="svg-tex" data-math="(requires a user or simulator at every turn)" data-x="180" data-y="360" data-size="12" data-max-w="330" data-color="#7a4640"></g>
+</svg>
+<!-- /phone:rollout -->
+          </div>
           </div>
           <figcaption id="rollout-issue-caption"><span class="figure-number">Single-turn vs. on-policy multi-turn rollouts.</span> A single-turn policy generates a complete response $a_1$ from $s_1$ without external interaction. On-policy multi-turn rollouts require an environment (user) transition ${s_{t+1} \sim P(\cdot \mid s_t, a_t)}$ after each turn, so training cannot run without a user simulator.</figcaption>
         </figure>
@@ -195,8 +245,8 @@
         <p>Deployed conversational agents are typically updated in rounds rather than continuously. Over each deployment window (e.g., an A/B test lasting days or weeks), the current policy $\pi_k$ interacts with real users and logs a batch $\mathcal{D}_k$ of complete conversations with observed outcomes. The policy is then retrained offline on $\mathcal{D}_k$ to produce $\pi_{k+1}$ for the next deployment. This setting is <em>batch-online</em> because the data-generating policy changes between rounds, while each update is computed offline on a fixed dataset.</p>
 
         <figure class="paper-figure concept-figure" aria-labelledby="batch-online-caption">
-          <div class="svg-scroll-wrap">
-          <div class="svg-scroll">
+          <div class="svg-scroll-wrap has-mobile">
+          <div class="svg-scroll fig-desktop">
             <svg class="concept-svg" viewBox="0 0 860 112" role="img" aria-labelledby="batch-online-caption">
               <defs>
                 <marker id="bo-ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto" markerUnits="userSpaceOnUse">
@@ -245,6 +295,39 @@
               <g class="svg-tex" data-math="$\pi_K$" data-x="808" data-y="44" data-size="14.5" data-color="#242a30"></g>
             </svg>
           </div>
+          <div class="svg-scroll fig-mobile">
+<!-- phone:batch -->
+<svg class="phone-svg" viewBox="0 0 360 190" role="img" aria-labelledby="batch-online-caption">
+  <defs>
+  <marker id="bom-ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,1.8 L9,5 L0,8.2 z" fill="#495057"/></marker>
+  </defs>
+  <rect x="10" y="14" width="64" height="40" rx="4" class="c-node"/>
+  <g class="svg-tex" data-math="$\pi_0$" data-x="42" data-y="34" data-size="14.5" data-color="#242a30"></g>
+  <text x="42" y="72" text-anchor="middle" class="svg-edge-sub">deploy</text>
+  <line x1="74" y1="34" x2="124" y2="34" class="c-line" marker-end="url(#bom-ah)"/>
+  <text x="99" y="24" text-anchor="middle" class="svg-edge-label">collect</text>
+  <rect x="126" y="14" width="88" height="40" rx="4" class="c-node-soft"/>
+  <g class="svg-tex" data-math="$\mathcal{D}_0$" data-x="170" data-y="34" data-size="14.5" data-color="#242a30"></g>
+  <text x="170" y="72" text-anchor="middle" class="svg-edge-sub">logged batch</text>
+  <line x1="214" y1="34" x2="264" y2="34" class="c-line" marker-end="url(#bom-ah)"/>
+  <text x="239" y="24" text-anchor="middle" class="svg-edge-label">train</text>
+  <rect x="266" y="14" width="64" height="40" rx="4" class="c-node"/>
+  <g class="svg-tex" data-math="$\pi_1$" data-x="298" data-y="34" data-size="14.5" data-color="#242a30"></g>
+  <text x="298" y="72" text-anchor="middle" class="svg-edge-sub">deploy</text>
+  <path d="M330,34 H346 V98 H54 V118" class="c-line" marker-end="url(#bom-ah)"/>
+  <text x="200" y="92" text-anchor="middle" class="svg-edge-label">collect</text>
+  <rect x="10" y="120" width="88" height="40" rx="4" class="c-node-soft"/>
+  <g class="svg-tex" data-math="$\mathcal{D}_1$" data-x="54" data-y="140" data-size="14.5" data-color="#242a30"></g>
+  <text x="54" y="178" text-anchor="middle" class="svg-edge-sub">logged batch</text>
+  <line x1="98" y1="140" x2="150" y2="140" class="c-line" marker-end="url(#bom-ah)"/>
+  <text x="124" y="130" text-anchor="middle" class="svg-edge-label">train</text>
+  <g class="svg-tex" data-math="$\cdots$" data-x="168" data-y="140" data-size="14.5" data-color="#242a30"></g>
+  <line x1="186" y1="140" x2="240" y2="140" class="c-line" marker-end="url(#bom-ah)"/>
+  <rect x="242" y="120" width="64" height="40" rx="4" class="c-node"/>
+  <g class="svg-tex" data-math="$\pi_K$" data-x="274" data-y="140" data-size="14.5" data-color="#242a30"></g>
+</svg>
+<!-- /phone:batch -->
+          </div>
           </div>
           <figcaption id="batch-online-caption"><span class="figure-number">Batch-online deployment.</span> Production agents alternate between online data collection under the current policy $\pi_k$ and offline retraining on the logged trajectory batch <span class="math-nowrap">$\mathcal{D}_k$.</span></figcaption>
         </figure>
@@ -255,8 +338,8 @@
         <p>Alternating deployment with offline retraining has the same structure as classical <em>policy iteration</em> (<a href="http://incompleteideas.net/book/the-book-2nd.html">Sutton &amp; Barto, 2018</a>). In exact policy iteration, policy evaluation <span class="math-nowrap">($\text{E}$)</span> computes the state-action value function $Q^\pi(s, a)$ of the current policy $\pi$, and policy improvement <span class="math-nowrap">($\text{I}$)</span> updates $\pi$ to be greedy with respect to <span class="math-nowrap">$Q^\pi$.</span> By the policy improvement theorem, repeating these exact updates monotonically improves the policy and converges to <span class="math-nowrap">$(\pi^*, Q^*)$.</span> When the state or action space is too large for exact computation, approximating both steps gives <em>approximate policy iteration</em> (Bertsekas &amp; Tsitsiklis, 1996).</p>
 
         <figure class="paper-figure concept-figure" aria-labelledby="sutton-barto-caption">
-          <div class="svg-scroll-wrap">
-          <div class="svg-scroll">
+          <div class="svg-scroll-wrap has-mobile">
+          <div class="svg-scroll fig-desktop">
             <svg id="sb-pi-fig" class="concept-svg" viewBox="0 0 860 248" role="img" aria-labelledby="sutton-barto-caption">
               <defs>
                 <marker id="sb-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto" markerUnits="userSpaceOnUse">
@@ -338,6 +421,45 @@
               <g class="svg-tex" data-math="$\pi_0 \;\xrightarrow{\;\text{E}\;}\; Q^{\pi_0} \;\xrightarrow{\;\text{I}\;}\; \pi_1 \;\xrightarrow{\;\text{E}\;}\; Q^{\pi_1} \;\xrightarrow{\;\text{I}\;}\; \pi_2 \;\xrightarrow{\;\text{E}\;}\; \cdots \;\xrightarrow{\;\text{I}\;}\; \pi^* \;\xrightarrow{\;\text{E}\;}\; Q^*$" data-x="430" data-y="222" data-size="14.5" data-color="#242a30" data-max-w="820"></g>
             </svg>
           </div>
+          <div class="svg-scroll fig-mobile">
+<!-- phone:sutton-barto -->
+<svg id="sb-pi-fig-m" class="phone-svg" viewBox="0 0 360 446" role="img" aria-labelledby="sutton-barto-caption">
+  <defs>
+  <marker id="sbm-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,1.8 L9,5 L0,8.2 z" fill="#242a30"/></marker>
+  </defs>
+  <g class="svg-tex" data-math="$\pi$" data-x="180" data-y="24" data-size="17" data-color="#242a30"></g>
+  <g class="svg-tex" data-math="$Q^\pi$" data-x="180" data-y="161" data-size="17" data-color="#242a30"></g>
+  <path d="M 196,37 C 238,61 238,123 196,147" id="sbm-arc-eval" fill="none" stroke="#242a30" stroke-width="1.5" marker-end="url(#sbm-ah)"/>
+  <text x="234" y="87" class="svg-sb-label">evaluation</text>
+  <g class="svg-tex" data-math="$Q \leftarrow Q^\pi$" data-x="234" data-y="103" data-size="12" data-align="left" data-color="#626b74"></g>
+  <path d="M 164,147 C 122,123 122,61 164,37" id="sbm-arc-imp" fill="none" stroke="#242a30" stroke-width="1.5" marker-end="url(#sbm-ah)"/>
+  <text x="126" y="87" text-anchor="end" class="svg-sb-label">improvement</text>
+  <g class="svg-tex" data-math="$\pi \leftarrow \text{greedy}(Q)$" data-x="126" data-y="103" data-size="12" data-align="right" data-color="#626b74"></g>
+  <line x1="40" y1="184" x2="320" y2="184" stroke="#e9ecef" stroke-width="1"/>
+  <line x1="24" y1="214" x2="280" y2="280" stroke="#242a30" stroke-width="1.75"/>
+  <g class="svg-tex" data-math="$\pi = \text{greedy}(Q)$" data-x="196" data-y="202" data-size="13.5" data-color="#242a30"></g>
+  <line x1="24" y1="346" x2="280" y2="280" stroke="#242a30" stroke-width="1.75"/>
+  <g class="svg-tex" data-math="$Q = Q^\pi$" data-x="214" data-y="340" data-size="13.5" data-color="#242a30"></g>
+  <circle cx="44.48" cy="219.28" r="2.8" fill="#242a30"/>
+  <g class="svg-tex" data-math="$\pi_0$" data-x="38.48" data-y="206.28" data-size="12" data-color="#242a30"></g>
+  <line x1="44.48" y1="219.28" x2="70.08" y2="334.12" id="sbm-s0" stroke="#495057" stroke-width="1.45" marker-end="url(#sbm-ah)"/>
+  <g id="sbm-n0"><circle cx="70.08" cy="334.12" r="2.8" fill="#242a30"/><g class="svg-tex" data-math="$Q^{\pi_0}$" data-x="71.08" data-y="351.12" data-size="12" data-color="#242a30"></g></g>
+  <line x1="70.08" y1="334.12" x2="111.04" y2="236.44" id="sbm-s1" stroke="#495057" stroke-width="1.45" marker-end="url(#sbm-ah)"/>
+  <g id="sbm-n1"><circle cx="111.04" cy="236.44" r="2.8" fill="#242a30"/><g class="svg-tex" data-math="$\pi_1$" data-x="112.04" data-y="223.44" data-size="12" data-color="#242a30"></g></g>
+  <line x1="111.04" y1="236.44" x2="146.88" y2="314.32" id="sbm-s2" stroke="#495057" stroke-width="1.45" marker-end="url(#sbm-ah)"/>
+  <g id="sbm-n2"><circle cx="146.88" cy="314.32" r="2.8" fill="#242a30"/><g class="svg-tex" data-math="$Q^{\pi_1}$" data-x="147.88" data-y="331.32" data-size="12" data-color="#242a30"></g></g>
+  <line x1="146.88" y1="314.32" x2="182.72" y2="254.92" id="sbm-s3" stroke="#495057" stroke-width="1.45" marker-end="url(#sbm-ah)"/>
+  <g id="sbm-n3"><circle cx="182.72" cy="254.92" r="2.8" fill="#242a30"/><g class="svg-tex" data-math="$\pi_2$" data-x="183.72" data-y="241.92" data-size="12" data-color="#242a30"></g></g>
+  <line x1="182.72" y1="254.92" x2="213.44" y2="297.16" id="sbm-s4" stroke="#495057" stroke-width="1.35" marker-end="url(#sbm-ah)"/>
+  <g id="sbm-n4"><circle cx="213.44" cy="297.16" r="2.3" fill="#242a30"/></g>
+  <line x1="213.44" y1="297.16" x2="241.6" y2="270.1" id="sbm-s5" stroke="#495057" stroke-width="1.35" marker-end="url(#sbm-ah)"/>
+  <g id="sbm-n5"><circle cx="241.6" cy="270.1" r="2.3" fill="#242a30"/></g>
+  <g id="sbm-star"><circle cx="280" cy="280" r="3.8" fill="#242a30"/><g class="svg-tex" data-math="$(\pi^*, Q^*)$" data-x="290" data-y="280" data-size="13.5" data-align="left" data-color="#242a30"></g></g>
+  <g class="svg-tex" data-math="$\pi_0 \;\xrightarrow{\;\text{E}\;}\; Q^{\pi_0} \;\xrightarrow{\;\text{I}\;}\; \pi_1 \;\xrightarrow{\;\text{E}\;}\; Q^{\pi_1} \;\xrightarrow{\;\text{I}\;}\; \pi_2$" data-x="180" data-y="392" data-size="14" data-max-w="340" data-color="#242a30"></g>
+  <g class="svg-tex" data-math="$\;\xrightarrow{\;\text{E}\;}\; \cdots \;\xrightarrow{\;\text{I}\;}\; \pi^* \;\xrightarrow{\;\text{E}\;}\; Q^*$" data-x="180" data-y="428" data-size="14" data-max-w="340" data-color="#242a30"></g>
+</svg>
+<!-- /phone:sutton-barto -->
+          </div>
           </div>
           <figcaption id="sutton-barto-caption"><span class="figure-number">Policy iteration (adapted from <a href="http://incompleteideas.net/book/the-book-2nd.html">Sutton &amp; Barto, 2018</a>, Chapter 4).</span> The left panel shows the evaluation <span class="math-nowrap">($\text{E}$)</span> and improvement <span class="math-nowrap">($\text{I}$)</span> loop between $\pi$ and <span class="math-nowrap">$Q^\pi$.</span> On the right, alternating between the two constraints ${Q = Q^\pi}$ and ${\pi = \text{greedy}(Q)}$ converges to <span class="math-nowrap">$(\pi^*, Q^*)$,</span> as unrolled in the sequence along the bottom.</figcaption>
         </figure>
@@ -357,8 +479,8 @@
         </div>
 
         <figure class="paper-figure concept-figure" aria-labelledby="q-encap-caption">
-          <div class="svg-scroll-wrap">
-          <div class="svg-scroll">
+          <div class="svg-scroll-wrap has-mobile">
+          <div class="svg-scroll fig-desktop">
             <svg class="concept-svg" viewBox="0 0 860 206" role="img" aria-labelledby="q-encap-caption">
               <defs>
                 <marker id="qe-ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto" markerUnits="userSpaceOnUse">
@@ -432,6 +554,56 @@
               <text x="566" y="169" class="svg-note-muted">No user simulator needed during training</text>
             </svg>
           </div>
+          <div class="svg-scroll fig-mobile">
+<!-- phone:q-encap -->
+<svg class="phone-svg" viewBox="0 0 360 326" role="img" aria-labelledby="q-encap-caption">
+  <defs>
+  <marker id="qem-ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,1.8 L9,5 L0,8.2 z" fill="#495057"/></marker>
+  <marker id="qem-ah-faint" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,1.8 L9,5 L0,8.2 z" fill="#8b949e"/></marker>
+  <marker id="qem-ah-or" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,1.8 L9,5 L0,8.2 z" fill="#a67232"/></marker>
+  </defs>
+  <text x="8" y="18" class="svg-row-title">Multi-turn horizon</text>
+  <text x="8" y="35" class="svg-row-sub">Future turns compressed</text>
+  <g class="svg-tex" data-math="$s_t$" data-x="16" data-y="66" data-size="14" data-color="#242a30"></g>
+  <line x1="28" y1="66" x2="62" y2="66" class="c-line" marker-end="url(#qem-ah)"/>
+  <rect x="64" y="47" width="80" height="38" rx="4" class="c-node"/>
+  <g class="svg-tex" data-math="Policy $\pi&#x27;$" data-x="104" data-y="66" data-size="13.5" data-weight="500" data-max-w="72" data-color="#242a30"></g>
+  <path d="M144,66 H220 V104" class="c-line" marker-end="url(#qem-ah)"/>
+  <g class="svg-tex" data-math="$a_t$" data-x="182" data-y="54" data-size="12.5" data-color="#3b434c"></g>
+  <rect x="8" y="106" width="344" height="96" rx="5" class="c-encap"/>
+  <g class="svg-tex" data-math="$Q^\pi(s_t, a_t)$ encapsulates future" data-x="180" data-y="124" data-size="12.2" data-weight="550" data-max-w="330" data-color="#82551f"></g>
+  <g class="svg-tex" data-math="user and policy turns" data-x="180" data-y="140" data-size="12.2" data-weight="550" data-max-w="330" data-color="#82551f"></g>
+  <g opacity="0.52">
+  <rect x="18" y="155" width="58" height="34" rx="4" class="c-node-soft"/>
+  <text x="47" y="176.5" text-anchor="middle" class="svg-node-text">User</text>
+  <line x1="76" y1="172" x2="108" y2="172" stroke="#8b949e" stroke-width="1.2" stroke-dasharray="2.5 2.5" marker-end="url(#qem-ah-faint)"/>
+  <g class="svg-tex" data-math="$s_{t+1}$" data-x="92" data-y="160" data-size="11.5" data-color="#626b74"></g>
+  <rect x="110" y="155" width="72" height="34" rx="4" class="c-node-soft"/>
+  <g class="svg-tex" data-math="Policy $\pi$" data-x="146" data-y="172" data-size="13" data-weight="500" data-max-w="64" data-color="#242a30"></g>
+  <line x1="182" y1="172" x2="214" y2="172" stroke="#8b949e" stroke-width="1.2" stroke-dasharray="2.5 2.5" marker-end="url(#qem-ah-faint)"/>
+  <g class="svg-tex" data-math="$a_{t+1}$" data-x="198" data-y="160" data-size="11.5" data-color="#626b74"></g>
+  <rect x="216" y="155" width="58" height="34" rx="4" class="c-node-soft"/>
+  <text x="245" y="176.5" text-anchor="middle" class="svg-node-text">User</text>
+  <line x1="274" y1="172" x2="302" y2="172" stroke="#8b949e" stroke-width="1.2" stroke-dasharray="2.5 2.5" marker-end="url(#qem-ah-faint)"/>
+  <g class="svg-tex" data-math="$\cdots R$" data-x="322" data-y="172" data-size="13.5" data-max-w="40" data-color="#242a30"></g>
+  </g>
+  <line x1="261" y1="202" x2="261" y2="246" stroke="#a67232" stroke-width="1.35" stroke-dasharray="2.5 2.5" marker-end="url(#qem-ah-or)"/>
+  <text x="270" y="220" class="svg-encap-sub">reduces to</text>
+  <text x="270" y="234" class="svg-encap-sub">scalar reward</text>
+  <g class="svg-tex" data-math="Single-turn RL with $Q^\pi$" data-x="8" data-y="222" data-size="13.5" data-weight="600" data-align="left" data-valign="baseline" data-max-w="180" data-color="#242a30"></g>
+  <text x="8" y="239" class="svg-row-sub">IterPO policy improvement</text>
+  <g class="svg-tex" data-math="$s_t$" data-x="16" data-y="268" data-size="14" data-color="#242a30"></g>
+  <line x1="28" y1="268" x2="62" y2="268" class="c-line" marker-end="url(#qem-ah)"/>
+  <rect x="64" y="249" width="80" height="38" rx="4" class="c-node"/>
+  <g class="svg-tex" data-math="Policy $\pi&#x27;$" data-x="104" data-y="268" data-size="13.5" data-weight="500" data-max-w="72" data-color="#242a30"></g>
+  <line x1="144" y1="268" x2="184" y2="268" class="c-line" marker-end="url(#qem-ah)"/>
+  <g class="svg-tex" data-math="$a_t$" data-x="164" data-y="256" data-size="12.5" data-color="#3b434c"></g>
+  <rect x="186" y="249" width="150" height="38" rx="4" class="c-encap-solid"/>
+  <g class="svg-tex" data-math="Reward $Q^\pi(s_t, a_t)$" data-x="261" data-y="268" data-size="13.2" data-weight="550" data-max-w="140" data-color="#784b17"></g>
+  <text x="180" y="314" text-anchor="middle" class="svg-note-muted">No user simulator needed during training</text>
+</svg>
+<!-- /phone:q-encap -->
+          </div>
           </div>
           <figcaption id="q-encap-caption"><span class="figure-number">Encapsulating future turns inside <span class="math-nowrap">$Q^\pi$.</span></span> Because $Q^\pi(s_t, a_t)$ predicts the expected return over all subsequent user and policy turns, policy improvement reduces to a standard single-turn RL problem with $Q^\pi$ as the reward model.</figcaption>
         </figure>
@@ -449,8 +621,8 @@
         <p>In each round of IterPO, we fit $Q^\pi$ to Monte Carlo returns from the logged conversations (Observation 2), hold $Q^\pi$ fixed as the reward model for single-turn, token-level GRPO on logged states $s_t$ to obtain $\pi'$ (Observation 1), and deploy $\pi'$ to collect the next batch. Alternating reward fitting and single-turn GRPO instantiates approximate policy iteration directly in IterPO’s single-turn operators.</p>
 
         <figure class="paper-figure concept-figure" aria-labelledby="iterpo-pi-caption">
-          <div class="svg-scroll-wrap">
-          <div class="svg-scroll">
+          <div class="svg-scroll-wrap has-mobile">
+          <div class="svg-scroll fig-desktop">
             <svg id="iterpo-pi-fig" class="concept-svg" viewBox="0 0 860 258" role="img" aria-labelledby="iterpo-pi-caption">
               <defs>
                 <marker id="ipi-ah-or" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto" markerUnits="userSpaceOnUse">
@@ -562,6 +734,50 @@
               <g class="svg-tex" data-math="$\pi_0 \;\xrightarrow{\;\text{Reward Fit}\;}\; Q^{\pi_0} \;\xrightarrow{\;\text{GRPO}\;}\; \pi_1 \;\xrightarrow{\;\text{Reward Fit}\;}\; Q^{\pi_1} \;\xrightarrow{\;\text{GRPO}\;}\; \pi_2 \;\xrightarrow{\;\text{Reward Fit}\;}\; \cdots \;\xrightarrow{\;\text{GRPO}\;}\; \pi^* \;\xrightarrow{\;\text{Reward Fit}\;}\; Q^*$" data-x="430" data-y="230" data-size="14" data-color="#242a30" data-max-w="832"></g>
             </svg>
           </div>
+          <div class="svg-scroll fig-mobile">
+<!-- phone:iterpo-pi -->
+<svg id="iterpo-pi-fig-m" class="phone-svg" viewBox="0 0 360 488" role="img" aria-labelledby="iterpo-pi-caption">
+  <defs>
+  <marker id="ipim-ah-or" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,1.8 L9,5 L0,8.2 z" fill="#b57322"/></marker>
+  <marker id="ipim-ah-bl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,1.8 L9,5 L0,8.2 z" fill="#285e8e"/></marker>
+  </defs>
+  <g class="svg-tex" data-math="$\pi$" data-x="178" data-y="24" data-size="17" data-color="#285e8e"></g>
+  <g class="svg-tex" data-math="$Q^\pi$" data-x="178" data-y="163" data-size="17" data-color="#a66212"></g>
+  <path d="M 194,39 C 236,63 236,125 194,149" id="ipim-arc-eval" fill="none" stroke="#b57322" stroke-width="1.65" marker-end="url(#ipim-ah-or)"/>
+  <text x="232" y="89" class="svg-ipi-or">Reward Fitting</text>
+  <g class="svg-tex" data-math="$\mathtt{SingleTurnFitReward}$" data-x="232" data-y="105" data-size="10.5" data-align="left" data-max-w="118" data-color="#626b74"></g>
+  <path d="M 162,149 C 120,125 120,63 162,39" id="ipim-arc-imp" fill="none" stroke="#285e8e" stroke-width="1.65" marker-end="url(#ipim-ah-bl)"/>
+  <text x="124" y="89" text-anchor="end" class="svg-ipi-bl">Single-Turn GRPO</text>
+  <g class="svg-tex" data-math="$\approx \mathtt{SingleTurnOpt}(Q^\pi)$" data-x="124" data-y="105" data-size="10.5" data-align="right" data-max-w="112" data-color="#626b74"></g>
+  <line x1="40" y1="186" x2="320" y2="186" stroke="#e9ecef" stroke-width="1"/>
+  <line x1="20" y1="224" x2="270" y2="290" stroke="#285e8e" stroke-width="1.75"/>
+  <g class="svg-tex" data-math="$\pi = \mathtt{GRPO}(Q) \approx \mathtt{SingleTurnOpt}(Q)$" data-x="180" data-y="205" data-size="12.2" data-max-w="330" data-color="#285e8e"></g>
+  <line x1="20" y1="362" x2="270" y2="290" stroke="#b57322" stroke-width="1.75"/>
+  <g class="svg-tex" data-math="$Q = \mathtt{SingleTurnFitReward}(\mathcal{D}^\pi_{\mathrm{multi}})$" data-x="180" data-y="392" data-size="12.2" data-max-w="330" data-color="#a66212"></g>
+  <circle cx="35" cy="227.96" r="3" fill="#285e8e"/>
+  <g class="svg-tex" data-math="$\pi_0$" data-x="30" data-y="214.96" data-size="12.5" data-color="#285e8e"></g>
+  <line x1="35" y1="227.96" x2="70" y2="347.6" id="ipim-s0" stroke="#b57322" stroke-width="1.6" marker-end="url(#ipim-ah-or)"/>
+  <g id="ipim-t0"><rect x="20.7" y="270.21" width="58" height="16" rx="3" fill="rgba(255, 255, 255, 0.94)"/><text x="49.7" y="281.91" text-anchor="middle" class="svg-ipi-tag-or">Reward Fit</text></g>
+  <g id="ipim-n0"><circle cx="70" cy="347.6" r="3" fill="#b57322"/><g class="svg-tex" data-math="$Q^{\pi_0}$" data-x="71" data-y="364.6" data-size="12.5" data-color="#a66212"></g></g>
+  <line x1="70" y1="347.6" x2="112.5" y2="248.42" id="ipim-s1" stroke="#285e8e" stroke-width="1.6" marker-end="url(#ipim-ah-bl)"/>
+  <g id="ipim-t1"><rect x="64.88" y="304.89" width="40" height="16" rx="3" fill="rgba(255, 255, 255, 0.94)"/><text x="84.88" y="316.59" text-anchor="middle" class="svg-ipi-tag-bl">GRPO</text></g>
+  <g id="ipim-n1"><circle cx="112.5" cy="248.42" r="3" fill="#285e8e"/><g class="svg-tex" data-math="$\pi_1$" data-x="113.5" data-y="234.42" data-size="12.5" data-color="#285e8e"></g></g>
+  <line x1="112.5" y1="248.42" x2="152.5" y2="323.84" id="ipim-s2" stroke="#b57322" stroke-width="1.6" marker-end="url(#ipim-ah-or)"/>
+  <g id="ipim-t2"><rect x="100.3" y="272.1" width="58" height="16" rx="3" fill="rgba(255, 255, 255, 0.94)"/><text x="129.3" y="283.8" text-anchor="middle" class="svg-ipi-tag-or">Reward Fit</text></g>
+  <g id="ipim-n2"><circle cx="152.5" cy="323.84" r="3" fill="#b57322"/><g class="svg-tex" data-math="$Q^{\pi_1}$" data-x="153.5" data-y="340.84" data-size="12.5" data-color="#a66212"></g></g>
+  <line x1="152.5" y1="323.84" x2="190" y2="268.88" id="ipim-s3" stroke="#285e8e" stroke-width="1.6" marker-end="url(#ipim-ah-bl)"/>
+  <g id="ipim-t3"><rect x="145.62" y="296.6" width="40" height="16" rx="3" fill="rgba(255, 255, 255, 0.94)"/><text x="165.62" y="308.3" text-anchor="middle" class="svg-ipi-tag-bl">GRPO</text></g>
+  <g id="ipim-n3"><circle cx="190" cy="268.88" r="3" fill="#285e8e"/><g class="svg-tex" data-math="$\pi_2$" data-x="191" data-y="254.88" data-size="12.5" data-color="#285e8e"></g></g>
+  <line x1="190" y1="268.88" x2="220" y2="304.4" id="ipim-s4" stroke="#b57322" stroke-width="1.5" marker-end="url(#ipim-ah-or)"/>
+  <g id="ipim-n4"><circle cx="220" cy="304.4" r="2.5" fill="#b57322"/></g>
+  <line x1="220" y1="304.4" x2="242.5" y2="282.74" id="ipim-s5" stroke="#285e8e" stroke-width="1.5" marker-end="url(#ipim-ah-bl)"/>
+  <g id="ipim-n5"><circle cx="242.5" cy="282.74" r="2.5" fill="#285e8e"/></g>
+  <g id="ipim-star"><circle cx="270" cy="290" r="4.2" fill="#242a30"/><g class="svg-tex" data-math="$(\pi^*, Q^*)$" data-x="280" data-y="290" data-size="13.5" data-align="left" data-color="#242a30"></g></g>
+  <g class="svg-tex" data-math="$\pi_0 \;\xrightarrow{\;\text{Reward Fit}\;}\; Q^{\pi_0} \;\xrightarrow{\;\text{GRPO}\;}\; \pi_1 \;\xrightarrow{\;\text{Reward Fit}\;}\; Q^{\pi_1}$" data-x="180" data-y="432" data-size="13.5" data-max-w="344" data-color="#242a30"></g>
+  <g class="svg-tex" data-math="$\;\xrightarrow{\;\text{GRPO}\;}\; \pi_2 \;\xrightarrow{\;\text{Reward Fit}\;}\; \cdots \;\xrightarrow{\;\text{GRPO}\;}\; \pi^* \;\xrightarrow{\;\text{Reward Fit}\;}\; Q^*$" data-x="180" data-y="470" data-size="13.5" data-max-w="344" data-color="#242a30"></g>
+</svg>
+<!-- /phone:iterpo-pi -->
+          </div>
           </div>
           <figcaption id="iterpo-pi-caption"><span class="figure-number">IterPO as approximate policy iteration.</span> Each round alternates between fitting $Q^{\pi_k}$ via $\mathtt{SingleTurnFitReward}(\mathcal{D}^{\pi_k}_{\mathrm{multi}})$ on logged Monte Carlo returns and updating the policy with single-turn GRPO <span class="math-nowrap">($\mathtt{GRPO}(Q) \approx \mathtt{SingleTurnOpt}(Q)$),</span> driving $(\pi_k, Q^{\pi_k})$ toward <span class="math-nowrap">$(\pi^*, Q^*)$.</span></figcaption>
         </figure>
@@ -617,7 +833,7 @@
 
         <figure class="paper-figure table-figure" aria-labelledby="table-caption">
           <figcaption id="table-caption" class="table-caption"><span class="figure-number">Held-out evaluation across all six environments.</span> Qwen2.5-7B-Instruct · best in-training checkpoint · 100 held-out scenarios per environment · mean $\pm$ one standard error across three seeds.</figcaption>
-          <div class="table-scroll">
+          <div class="table-scroll has-sticky">
             <table class="results-table">
               <thead>
                 <tr>
@@ -642,6 +858,7 @@
               </tbody>
             </table>
           </div>
+          <p class="table-hint">Swipe the table sideways for all six environments.</p>
         </figure>
 
         <p>Below is a Round 4 transcript from Deal or No Deal in which the trained agent asks for its partner’s priorities and proposes a split that gives both sides high utility.</p>

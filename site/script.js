@@ -134,6 +134,14 @@
     return tokens;
   };
 
+  let measureCtx = null;
+  const measureSvgText = (textEl, str) => {
+    measureCtx = measureCtx || document.createElement('canvas').getContext('2d');
+    const cs = getComputedStyle(textEl);
+    measureCtx.font = cs.fontStyle + ' ' + cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily;
+    return measureCtx.measureText(str).width;
+  };
+
   const renderSvgMathGroup = async (host) => {
     const tex2svgAsync = window.MathJax?.tex2svgPromise
       ? (tex) => window.MathJax.tex2svgPromise(tex, { display: false })
@@ -200,7 +208,8 @@
         }, inner);
         tEl.style.fill = color;
         tEl.textContent = trimmed;
-        const w = tEl.getComputedTextLength();
+        /* Hidden (display:none) layouts report zero length, so fall back to canvas metrics */
+        const w = tEl.getComputedTextLength() || measureSvgText(tEl, trimmed);
         curX += w;
 
         if (str.endsWith('\u2002')) curX += fontSize * 0.5;
@@ -292,15 +301,123 @@
   };
 
   /* ------------------------------------------------------------------------
-   * Figure 1: Animated IterPO Overview Diagram (#fig)
+   * Figure 1: Animated IterPO Overview Diagram (#fig, phone layout #fig-m)
+   * One builder and one timeline; each layout only supplies coordinates.
    * ------------------------------------------------------------------------ */
-  const svg = document.getElementById('fig');
-  if (svg) {
+  const OV_TOP_HEADER = '**Learn multi-turn $Q^\\pi$:** Collect trajectories from $\\pi$ and regress on Monte Carlo returns to fit $Q^\\pi$.';
+  const OV_BOT_HEADER = '**Single-turn GRPO:** Run (token-level) GRPO with $Q^\\pi$ as the reward.';
+  const OV_CONE_MATH = 'Future turns are implicitly \u201ccompressed\u201d into $Q^\\pi$ model';
+
+  const OV_DESKTOP = {
+    sfx: '',
+    coneGrad: [546, 1068],
+    clip: { x: 546, y: 295, width: 530, height: 198 },
+    topPanel: { x: 24, y: 18, width: 1007, height: 234 },
+    botPanel: { x: 24, y: 268, width: 556, height: 232 },
+    cone: 'M546,396 C600,322 750,310 1068,308 L1068,484 C750,482 600,470 546,396 Z',
+    topHeader: [{ x: 42, y: 42, size: 16, maxW: 970, math: OV_TOP_HEADER }],
+    turnLabels: { xs: [504, 648, 792, 936], y: 224, size: 13.5 },
+    legend: { x: 472, y: 243, size: 12.5, box: 9 },
+    botHeader: [{ x: 42, y: 294, size: 15.5, maxW: 520, math: OV_BOT_HEADER }],
+    respLabel: [{ x: 360, y: 344, size: 12.5, text: 'Single-turn response' }],
+    grpoLabel: { x: 360, y: 426, size: 16 },
+    estLabel: [{ x: 360, y: 482, size: 12.5, anchor: 'middle', text: 'Estimated multi-turn return' }],
+    coneText: [
+      { x: 598, y: 277, size: 15, maxW: 470, math: OV_CONE_MATH },
+      { x: 598, y: 300, size: 15, text: '(not explicitly generated!)' }
+    ],
+    repeat: { title: { x: 1096, y: 318, size: 15.5 }, math: { x: 1096, y: 342, size: 18, maxW: 96 } },
+    paths: {
+      episode0: 'M352,88 L288,120',
+      episode1: 'M352,136 L286,136',
+      episode2: 'M352,184 L288,152',
+      toResp: 'M252,382 L292,374',
+      toQ: 'M428,374 L472,382',
+      return: 'M472,446 Q360,474 254,446',
+      improve: 'M144,441 V542 H657',
+      repeat: 'M899,542 H1082 V136 H1039'
+    },
+    net: 1,
+    qModel: { rect: [42, 90, 230, 92, 14], label: { x: 108, y: 136, size: 23, maxW: 120 }, net: [182, 136] },
+    llm: { rect: [42, 347, 206, 90, 14], text: { x: 93, y: 401, size: 25 }, net: [154, 392] },
+    qScorer: { rect: [480, 334, 66, 116, 10], label: { x: 513, y: 392, size: 24, maxW: 56 } },
+    improved: { rect: [662, 498, 232, 88, 14], label: { x: 723, y: 533, size: 20, maxW: 112 }, sub: { x: 723, y: 558, size: 14.5 }, net: [792, 542] },
+    episodes: {
+      ys: [65, 115, 165], x: 432, pitch: 144, height: 42, tok: 28, inset: 8, offsets: [0, 32, 92],
+      dotsX: 76, dotsDy: 23, dotsSize: 15, divX: 136, divPad: 5, label: { dx: -10, dy: 26, size: 13.5 }, termDy: 26, termSize: 14.5
+    },
+    response: { x: 300, y: 360, tok: 28, offsets: [0, 32, 92], dots: { x: 376, y: 377, size: 15 } },
+    ghosts: {
+      apex: [546, 396], w: 18, h: 22, x2: 21, dotsX: 48, dotsDy: 13, dotsSize: 11, lastX: 56, divX: 80,
+      termX: 65, termDy: 15, termSize: 10.5, pitch: 92, divPad: 2,
+      stems: [{ ang: -6.5, x0: 48, y0: -14, subs: [-9, 11] }, { ang: 6.5, x0: 48, y0: 4, subs: [-9, 11] }]
+    }
+  };
+
+  const OV_PHONE = {
+    sfx: '-m',
+    coneGrad: [166, 342],
+    clip: { x: 166, y: 434, width: 180, height: 104 },
+    topPanel: { x: 12, y: 12, width: 332, height: 274 },
+    botPanel: { x: 12, y: 298, width: 332, height: 292 },
+    cone: 'M166,486 C184,449 236,443 342,442 L342,530 C236,529 184,523 166,486 Z',
+    topHeader: [
+      { x: 24, y: 33, size: 13, maxW: 312, math: '**Learn multi-turn $Q^\\pi$:** Collect trajectories' },
+      { x: 24, y: 51, size: 13, maxW: 312, math: 'from $\\pi$ and regress on Monte Carlo returns' },
+      { x: 24, y: 69, size: 13, maxW: 312, math: 'to fit $Q^\\pi$.' }
+    ],
+    turnLabels: { xs: [104.5, 169.5, 234.5, 299.5], y: 97, size: 11.5 },
+    legend: { x: 24, y: 97, size: 11, box: 8 },
+    botHeader: [
+      { x: 24, y: 322, size: 13, maxW: 312, math: '**Single-turn GRPO:** Run (token-level) GRPO' },
+      { x: 24, y: 340, size: 13, maxW: 312, math: 'with $Q^\\pi$ as the reward.' }
+    ],
+    respLabel: [
+      { x: 64, y: 509, size: 11, text: 'Single-turn' },
+      { x: 64, y: 522, size: 11, text: 'response' }
+    ],
+    grpoLabel: { x: 104, y: 442, size: 13.5 },
+    estLabel: [{ x: 156, y: 431, size: 11, anchor: 'start', text: 'Estimated multi-turn return' }],
+    coneText: [
+      { x: 176, y: 549, size: 11.5, text: 'Future turns are implicitly' },
+      { x: 176, y: 560, size: 11.5, maxW: 164, math: '\u201ccompressed\u201d into $Q^\\pi$ model' },
+      { x: 176, y: 579, size: 11.5, text: '(not explicitly generated!)' }
+    ],
+    repeat: { title: { x: 214, y: 624, size: 13 }, math: { x: 266, y: 619, size: 15, maxW: 60 } },
+    paths: {
+      episode0: 'M120,192 L172,211',
+      episode1: 'M190,192 L190,210',
+      episode2: 'M260,192 L208,211',
+      toResp: 'M64,415 L64,472',
+      toQ: 'M98,486 L118,486',
+      return: 'M144,460 L144,416',
+      improve: 'M32,385 H20 V633 H30',
+      repeat: 'M198,633 H354 V145 H352'
+    },
+    net: 0.72,
+    qModel: { rect: [105, 214, 170, 58, 12], label: { x: 158, y: 243, size: 19, maxW: 92 }, net: [214, 243] },
+    llm: { rect: [32, 358, 150, 54, 12], text: { x: 72, y: 392, size: 21 }, net: [112, 385] },
+    qScorer: { rect: [122, 462, 44, 48, 8], label: { x: 144, y: 486, size: 18, maxW: 36 } },
+    improved: { rect: [32, 604, 166, 58, 12], label: { x: 80, y: 626, size: 17, maxW: 88 }, sub: { x: 80, y: 648, size: 12 }, net: [126, 633] },
+    episodes: {
+      ys: [106, 134, 162], x: 72, pitch: 65, height: 22, tok: 14, inset: 4, offsets: [0, 16, 42],
+      dotsX: 38, dotsDy: 12, dotsSize: 11, divX: 62, divPad: 3, label: { dx: -6, dy: 15, size: 11 }, termDy: 13.4, termSize: 9
+    },
+    response: { x: 34, y: 478, tok: 15, offsets: [0, 17, 45], dots: { x: 73.5, y: 489, size: 12 } },
+    ghosts: {
+      apex: [166, 486], w: 11, h: 13, x2: 13, dotsX: 29.5, dotsDy: 8, dotsSize: 8, lastX: 35, divX: 50,
+      termX: 40.5, termDy: 9.8, termSize: 8.2, pitch: 52, divPad: 1.5,
+      stems: [{ ang: -8, x0: 18, y0: -9, subs: [-6.5, 7] }, { ang: 8, x0: 18, y0: 2, subs: [-6.5, 7] }]
+    }
+  };
+
+  const initOverview = (svg, L) => {
+    if (!svg) return;
     const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
-    const lerp = (a, b, u) => a + (b - a) * u;
     const seg = (t, a, b) => clamp((t - a) / (b - a), 0, 1);
     const ease = (u) => (u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2);
     const easeOut = (u) => 1 - Math.pow(1 - u, 2.4);
+    const id = (name) => name + L.sfx;
 
     const setOp = (element, value) => {
       value = Math.round(value * 1000) / 1000;
@@ -317,127 +434,114 @@
     ];
 
     const defs = el('defs', {}, svg);
-    [['ah', 'ahead'], ['ahA', 'aheadA']].forEach(([id, className]) => {
+    [['ah', 'ahead'], ['ahA', 'aheadA']].forEach(([name, className]) => {
       const marker = el('marker', {
-        id, viewBox: '0 0 10 10', refX: '7.5', refY: '5',
+        id: id(name), viewBox: '0 0 10 10', refX: '7.5', refY: '5',
         markerWidth: '9', markerHeight: '9', orient: 'auto', markerUnits: 'userSpaceOnUse'
       }, defs);
       el('path', { d: 'M0,1.5 L9.5,5 L0,8.5 z', class: className }, marker);
     });
 
-    const gradient = el('linearGradient', { id: 'coneG', x1: '546', y1: '0', x2: '1068', y2: '0', gradientUnits: 'userSpaceOnUse' }, defs);
+    const gradient = el('linearGradient', { id: id('coneG'), x1: String(L.coneGrad[0]), y1: '0', x2: String(L.coneGrad[1]), y2: '0', gradientUnits: 'userSpaceOnUse' }, defs);
     [[0, 'var(--or-node)', 0.65], [0.22, 'var(--or-stroke)', 0.4], [0.6, 'var(--or-fill)', 0.24], [1, 'var(--or-fill)', 0]]
       .forEach(([offset, color, opacity]) => {
         el('stop', { offset, style: 'stop-color:' + color + ';stop-opacity:' + opacity }, gradient);
       });
 
     /* Clip-path so the orange fan expands outward from Q^\pi the instant the response hits it */
-    const coneClip = el('clipPath', { id: 'coneClip' }, defs);
-    const coneClipRect = el('rect', { x: 546, y: 295, width: 530, height: 198 }, coneClip);
+    const coneClip = el('clipPath', { id: id('coneClip') }, defs);
+    const coneClipRect = el('rect', { x: L.clip.x, y: L.clip.y, width: L.clip.width, height: L.clip.height }, coneClip);
 
     const layers = {};
     ['panels', 'cone', 'paths', 'ghosts', 'boxes', 'text', 'episodes', 'response']
       .forEach((name) => { layers[name] = el('g', {}, svg); });
 
-    layers.cone.setAttribute('clip-path', 'url(#coneClip)');
-    layers.ghosts.setAttribute('clip-path', 'url(#coneClip)');
+    layers.cone.setAttribute('clip-path', 'url(#' + id('coneClip') + ')');
+    layers.ghosts.setAttribute('clip-path', 'url(#' + id('coneClip') + ')');
 
-    /* Background panels (top panel bottom is y = 252) */
+    /* Background panels */
     const topPanelGroup = el('g', {}, layers.panels);
-    el('rect', { x: 24, y: 18, width: 1007, height: 234, rx: 18, class: 'panel' }, topPanelGroup);
+    el('rect', { ...L.topPanel, rx: 18, class: 'panel' }, topPanelGroup);
 
     const botPanelGroup = el('g', {}, layers.panels);
-    el('rect', { x: 24, y: 268, width: 556, height: 232, rx: 18, class: 'panel' }, botPanelGroup);
+    el('rect', { ...L.botPanel, rx: 18, class: 'panel' }, botPanelGroup);
 
-    /* Orange cone: top edge stays below y = 308 so the caption at y = 264..304 has clean clearance below top gray box (y = 252) */
-    const cone = el('path', {
-      d: 'M546,396 C600,322 750,310 1068,308 L1068,484 C750,482 600,470 546,396 Z',
-      fill: 'url(#coneG)'
-    }, layers.cone);
+    /* Orange cone of implicitly compressed future turns */
+    const cone = el('path', { d: L.cone, fill: 'url(#' + id('coneG') + ')' }, layers.cone);
+
+    const plainText = (parent, spec, extra) => {
+      const text = el('text', { x: spec.x, y: spec.y, 'font-size': spec.size, ...(extra || {}) }, parent);
+      text.textContent = spec.text;
+      return text;
+    };
+    const textLines = (parent, specs, extra) => specs.forEach((spec) => {
+      if (spec.math) {
+        makeSvgMath(parent, {
+          x: spec.x, y: spec.y, size: spec.size, align: 'left', valign: 'middle', color: '#1f2428',
+          maxW: spec.maxW, math: spec.math
+        });
+      } else {
+        plainText(parent, spec, extra);
+      }
+    });
 
     /* Top panel labels (grouped inside topPanelTextGroup so they appear with top panel) */
     const topPanelTextGroup = el('g', {}, layers.text);
-    makeSvgMath(topPanelTextGroup, {
-      x: 42, y: 42, size: 16, align: 'left', valign: 'middle', color: '#1f2428', maxW: 970,
-      math: '**Learn multi-turn $Q^\\pi$:** Collect trajectories from $\\pi$ and regress on Monte Carlo returns to fit $Q^\\pi$.'
+    textLines(topPanelTextGroup, L.topHeader);
+
+    L.turnLabels.xs.forEach((x, index) => {
+      plainText(topPanelTextGroup, { x, y: L.turnLabels.y, size: L.turnLabels.size, text: 'Turn ' + (index + 1) }, { 'text-anchor': 'middle' });
     });
 
-    [['Turn 1', 504], ['Turn 2', 648], ['Turn 3', 792], ['Turn 4', 936]]
-      .forEach(([label, x]) => {
-        const text = el('text', { x, y: 224, 'text-anchor': 'middle', 'font-size': 13.5 }, topPanelTextGroup);
-        text.textContent = label;
-      });
-
-    /* Native SVG token legend: (■ = token) centered at x = 504 */
-    const tokOpen = el('text', { x: 472, y: 243, 'text-anchor': 'end', 'font-size': 12.5 }, topPanelTextGroup);
-    tokOpen.textContent = '(';
-    el('rect', { x: 475, y: 234, width: 9, height: 9, rx: 1, class: 'tok' }, topPanelTextGroup);
-    const tokClose = el('text', { x: 488, y: 243, 'text-anchor': 'start', 'font-size': 12.5 }, topPanelTextGroup);
-    tokClose.textContent = '= token)';
+    /* Native SVG token legend: (■ = token) */
+    const lg = L.legend;
+    plainText(topPanelTextGroup, { x: lg.x, y: lg.y, size: lg.size, text: '(' }, { 'text-anchor': 'end' });
+    el('rect', { x: lg.x + 3, y: lg.y - lg.box, width: lg.box, height: lg.box, rx: 1, class: 'tok' }, topPanelTextGroup);
+    plainText(topPanelTextGroup, { x: lg.x + lg.box + 7, y: lg.y, size: lg.size, text: '= token)' }, { 'text-anchor': 'start' });
 
     /* Bottom-left panel header */
     const botPanelTextGroup = el('g', {}, layers.text);
-    makeSvgMath(botPanelTextGroup, {
-      x: 42, y: 294, size: 15.5, align: 'left', valign: 'middle', color: '#1f2428', maxW: 520,
-      math: '**Single-turn GRPO:** Run (token-level) GRPO with $Q^\\pi$ as the reward.'
-    });
+    textLines(botPanelTextGroup, L.botHeader);
 
-    const responseLabel = el('text', { x: 360, y: 344, 'text-anchor': 'middle', 'font-size': 12.5 }, layers.text);
-    responseLabel.textContent = 'Single-turn response';
+    const responseLabel = el('g', {}, layers.text);
+    L.respLabel.forEach((spec) => plainText(responseLabel, spec, { 'text-anchor': 'middle' }));
 
     const grpoReturnGroup = el('g', {}, layers.text);
-    const grpoLabel = el('text', { x: 360, y: 426, 'text-anchor': 'middle', 'font-size': 16, 'font-weight': 700 }, grpoReturnGroup);
-    grpoLabel.textContent = 'GRPO';
-    const estimatedLabel = el('text', { x: 360, y: 482, 'text-anchor': 'middle', 'font-size': 12.5 }, grpoReturnGroup);
-    estimatedLabel.textContent = 'Estimated multi-turn return';
+    plainText(grpoReturnGroup, { ...L.grpoLabel, text: 'GRPO' }, { 'text-anchor': 'middle', 'font-weight': 700 });
+    L.estLabel.forEach((spec) => plainText(grpoReturnGroup, spec, { 'text-anchor': spec.anchor }));
 
     /* Cone & Repeat labels */
     const coneTextGroup = el('g', {}, layers.text);
-    makeSvgMath(coneTextGroup, {
-      x: 598, y: 277, size: 15, align: 'left', valign: 'middle', color: '#1f2428', maxW: 470,
-      math: 'Future turns are implicitly \u201ccompressed\u201d into $Q^\\pi$ model'
-    });
-    const coneSub = el('text', { x: 598, y: 300, 'font-size': 15 }, coneTextGroup);
-    coneSub.textContent = '(not explicitly generated!)';
+    textLines(coneTextGroup, L.coneText);
 
     const repeatTextGroup = el('g', {}, layers.text);
-    const repTitle = el('text', { x: 1096, y: 318, 'font-size': 15.5 }, repeatTextGroup);
-    repTitle.textContent = 'Repeat';
+    plainText(repeatTextGroup, { ...L.repeat.title, text: 'Repeat' });
     makeSvgMath(repeatTextGroup, {
-      x: 1096, y: 342, size: 18, align: 'left', valign: 'middle', color: '#2c73eb', maxW: 96,
-      math: '$\\pi \\leftarrow \\pi\'$'
+      ...L.repeat.math, align: 'left', valign: 'middle', color: '#2c73eb', math: '$\\pi \\leftarrow \\pi\'$'
     });
 
     /* Arrows */
     const paths = {};
-    const makePath = (key, d) => {
-      const path = el('path', { d, class: 'arrow', 'marker-end': 'url(#ah)' }, layers.paths);
+    Object.keys(L.paths).forEach((key) => {
+      const path = el('path', { d: L.paths[key], class: 'arrow', 'marker-end': 'url(#' + id('ah') + ')' }, layers.paths);
       paths[key] = { el: path, on: false };
-    };
-    makePath('episode0', 'M352,88 L288,120');
-    makePath('episode1', 'M352,136 L286,136');
-    makePath('episode2', 'M352,184 L288,152');
-    makePath('toResp', 'M252,382 L292,374');
-    makePath('toQ', 'M428,374 L472,382');
-    makePath('return', 'M472,446 Q360,474 254,446');
-    makePath('improve', 'M144,441 V542 H657');
-    makePath('repeat', 'M899,542 H1082 V136 H1039');
+    });
 
     const setActive = (key, active) => {
       const path = paths[key];
       if (path.on !== active) {
         path.on = active;
         path.el.classList.toggle('active', active);
-        path.el.setAttribute('marker-end', active ? 'url(#ahA)' : 'url(#ah)');
+        path.el.setAttribute('marker-end', 'url(#' + id(active ? 'ahA' : 'ah') + ')');
       }
     };
 
     /* Static neural network icon */
     const makeStaticNetwork = (parent, x, yCenter, className) => {
       const counts = [3, 4, 4, 2];
-      const gapX = 23;
-      const gapY = 17;
-      const radius = 6.5;
+      const gapX = 23 * L.net;
+      const gapY = 17 * L.net;
+      const radius = 6.5 * L.net;
       const positions = counts.map((count, layer) =>
         Array.from({ length: count }, (_, index) => [
           x + layer * gapX,
@@ -445,6 +549,7 @@
         ])
       );
       const edgeGroup = el('g', { class: className + '-edge' }, parent);
+      if (L.net < 1) edgeGroup.setAttribute('style', 'stroke-width:' + (1.6 * L.net).toFixed(2));
       for (let layer = 0; layer < counts.length - 1; layer++) {
         for (const [x1, y1] of positions[layer]) {
           for (const [x2, y2] of positions[layer + 1]) {
@@ -459,129 +564,102 @@
         }
       }
     };
+    const boxRect = (parent, [x, y, width, height, rx], className) => el('rect', { x, y, width, height, rx, class: className }, parent);
 
     /* Model boxes (each in its own group for piece-by-piece reveal) */
-    // 1. Q^\pi-model box: y = 90..182 (center y = 136), x = 42..272
     const qModelGroup = el('g', {}, layers.boxes);
-    el('rect', { x: 42, y: 90, width: 230, height: 92, rx: 14, class: 'orbox' }, qModelGroup);
+    boxRect(qModelGroup, L.qModel.rect, 'orbox');
     makeSvgMath(qModelGroup, {
-      x: 108, y: 136, size: 23, weight: 500, align: 'center', valign: 'middle', color: '#dd8418', maxW: 120,
-      math: '$Q^\\pi$-model'
+      ...L.qModel.label, weight: 500, align: 'center', valign: 'middle', color: '#dd8418', math: '$Q^\\pi$-model'
     });
-    makeStaticNetwork(qModelGroup, 182, 136, 'or');
+    makeStaticNetwork(qModelGroup, L.qModel.net[0], L.qModel.net[1], 'or');
 
-    // 2. LLM box: y = 347..437 (center y = 392), x = 42..248
     const llmGroup = el('g', {}, layers.boxes);
-    el('rect', { x: 42, y: 347, width: 206, height: 90, rx: 14, class: 'blbox' }, llmGroup);
-    const llmText = el('text', { x: 93, y: 401, 'text-anchor': 'middle', 'font-size': 25, 'font-weight': 500, class: 'bl-ink' }, llmGroup);
-    llmText.textContent = 'LLM';
-    makeStaticNetwork(llmGroup, 154, 392, 'bl');
+    boxRect(llmGroup, L.llm.rect, 'blbox');
+    plainText(llmGroup, { ...L.llm.text, text: 'LLM' }, { 'text-anchor': 'middle', 'font-weight': 500, class: 'bl-ink' });
+    makeStaticNetwork(llmGroup, L.llm.net[0], L.llm.net[1], 'bl');
 
-    // 3. Q^\pi reward box: y = 334..450 (center y = 392), x = 480..546
     const qScorerGroup = el('g', {}, layers.boxes);
-    el('rect', { x: 480, y: 334, width: 66, height: 116, rx: 10, class: 'orbox' }, qScorerGroup);
+    boxRect(qScorerGroup, L.qScorer.rect, 'orbox');
     makeSvgMath(qScorerGroup, {
-      x: 513, y: 392, size: 24, align: 'center', valign: 'middle', color: '#dd8418', maxW: 56,
-      math: '$Q^\\pi$'
+      ...L.qScorer.label, align: 'center', valign: 'middle', color: '#dd8418', math: '$Q^\\pi$'
     });
 
-    // 4. LLM \pi' (improved) box: y = 498..586 (center y = 542), x = 662..894
     const improvedGroup = el('g', {}, layers.boxes);
-    el('rect', { x: 662, y: 498, width: 232, height: 88, rx: 14, class: 'blbox2' }, improvedGroup);
+    boxRect(improvedGroup, L.improved.rect, 'blbox2');
     makeSvgMath(improvedGroup, {
-      x: 723, y: 533, size: 20, weight: 500, align: 'center', valign: 'middle', color: '#2c73eb', maxW: 112,
-      math: 'LLM $\\pi\'$'
+      ...L.improved.label, weight: 500, align: 'center', valign: 'middle', color: '#2c73eb', math: 'LLM $\\pi\'$'
     });
-    const impSub = el('text', { x: 723, y: 558, 'text-anchor': 'middle', 'font-size': 14.5, class: 'bl-ink' }, improvedGroup);
-    impSub.textContent = '(improved)';
-    makeStaticNetwork(improvedGroup, 792, 542, 'bl');
+    plainText(improvedGroup, { ...L.improved.sub, text: '(improved)' }, { 'text-anchor': 'middle', class: 'bl-ink' });
+    makeStaticNetwork(improvedGroup, L.improved.net[0], L.improved.net[1], 'bl');
 
-    /* Top episodes: centered at y = 86, 136, 186 */
-    const EP_Y = [65, 115, 165];
-    const EP_X = 432;
-    const TURN_PITCH = 144;
-    const TOKEN_SIZE = 28;
+    /* Logged episodes in the top panel */
+    const E = L.episodes;
+    const tokY = (E.height - E.tok) / 2;
     const episodeViews = EPISODES.map((episode, index) => {
-      const y = EP_Y[index];
+      const y = E.ys[index];
       const group = el('g', {}, layers.episodes);
-      const label = el('text', { x: 422, y: y + 26, 'text-anchor': 'end', 'font-size': 13.5, class: 'muted' }, group);
-      label.textContent = 'Episode ' + (index + 1);
-      el('rect', { x: EP_X, y, width: episode.turns * TURN_PITCH, height: 42, rx: 6, class: 'track' }, group);
+      plainText(group, { x: E.x + E.label.dx, y: y + E.label.dy, size: E.label.size, text: 'Episode ' + (index + 1) }, { 'text-anchor': 'end', class: 'muted' });
+      el('rect', { x: E.x, y, width: episode.turns * E.pitch, height: E.height, rx: E.height / 7, class: 'track' }, group);
 
       const cells = [];
       for (let turn = 0; turn < episode.turns; turn++) {
-        const baseX = EP_X + 8 + turn * TURN_PITCH;
+        const baseX = E.x + E.inset + turn * E.pitch;
         const isLastTurn = turn === episode.turns - 1;
-        for (const offsetX of [0, 32, 92]) {
-          const isTerminalCell = isLastTurn && offsetX === 92;
-          const rect = el('rect', { x: baseX + offsetX, y: y + 7, width: TOKEN_SIZE, height: TOKEN_SIZE, rx: 2, class: 'tok' }, group);
+        E.offsets.forEach((offsetX, cellIndex) => {
+          const isTerminalCell = isLastTurn && cellIndex === E.offsets.length - 1;
+          const rect = el('rect', { x: baseX + offsetX, y: y + tokY, width: E.tok, height: E.tok, rx: 2, class: 'tok' }, group);
           let text = null;
           if (isTerminalCell) {
-            text = el('text', { x: baseX + offsetX + 14, y: y + 26, 'text-anchor': 'middle', 'font-size': 14.5, class: 'chiptext', 'font-weight': 700 }, group);
-            text.textContent = '+' + episode.r;
+            text = plainText(group, { x: baseX + offsetX + E.tok / 2, y: y + E.termDy, size: E.termSize, text: '+' + episode.r }, { 'text-anchor': 'middle', class: 'chiptext', 'font-weight': 700 });
           }
           cells.push({ r: rect, tx: text, term: isTerminalCell });
-        }
-        const dots = el('text', { x: baseX + 76, y: y + 23, 'text-anchor': 'middle', 'font-size': 15 }, group);
-        dots.textContent = '⋯';
-        el('line', { x1: EP_X + (turn + 1) * TURN_PITCH - 8, y1: y + 5, x2: EP_X + (turn + 1) * TURN_PITCH - 8, y2: y + 37, class: 'div' }, group);
+        });
+        plainText(group, { x: baseX + E.dotsX, y: y + E.dotsDy, size: E.dotsSize, text: '⋯' }, { 'text-anchor': 'middle' });
+        const divX = E.x + turn * E.pitch + E.divX;
+        el('line', { x1: divX, y1: y + E.divPad, x2: divX, y2: y + E.height - E.divPad, class: 'div' }, group);
       }
       return { g: group, cells, r: episode.r };
     });
 
-    /* Single-turn response tokens in bottom-left panel (matching paper figure) */
-    const responseTokens = [0, 32, 92].map((offsetX) =>
-      el('rect', { x: 300 + offsetX, y: 360, width: TOKEN_SIZE, height: TOKEN_SIZE, rx: 2, class: 'tok' }, layers.response)
+    /* Single-turn response tokens in the bottom panel */
+    const R = L.response;
+    const responseTokens = R.offsets.map((offsetX) =>
+      el('rect', { x: R.x + offsetX, y: R.y, width: R.tok, height: R.tok, rx: 2, class: 'tok' }, layers.response)
     );
-    const respDots = el('text', { x: 376, y: 377, 'text-anchor': 'middle', 'font-size': 15 }, layers.response);
-    respDots.textContent = '⋯';
+    const respDots = plainText(layers.response, { ...R.dots, text: '⋯' }, { 'text-anchor': 'middle' });
 
     /* Ghost compressed branches inside the orange cone (grouped by turn depth 0, 1, 2) */
+    const G = L.ghosts;
     const ghostTurns = [];
     const makeGhostTurn = (parent, x, y, terminalText, isPositive) => {
       const group = el('g', {}, parent);
-      const width = 18;
-      const height = 22;
-      el('rect', { x, y, width, height, rx: 1.5, class: 'ghost' }, group);
-      el('rect', { x: x + 21, y, width, height, rx: 1.5, class: 'ghost' }, group);
-      const dots = el('text', { x: x + 48, y: y + 13, 'text-anchor': 'middle', 'font-size': 11 }, group);
-      dots.textContent = '⋯';
+      el('rect', { x, y, width: G.w, height: G.h, rx: 1.5, class: 'ghost' }, group);
+      el('rect', { x: x + G.x2, y, width: G.w, height: G.h, rx: 1.5, class: 'ghost' }, group);
+      plainText(group, { x: x + G.dotsX, y: y + G.dotsDy, size: G.dotsSize, text: '⋯' }, { 'text-anchor': 'middle' });
       const lastClass = terminalText === null ? 'ghost' : (isPositive ? 'ghostc1' : 'ghostc0');
-      el('rect', { x: x + 56, y, width, height, rx: 1.5, class: lastClass }, group);
+      el('rect', { x: x + G.lastX, y, width: G.w, height: G.h, rx: 1.5, class: lastClass }, group);
       if (terminalText !== null) {
-        const text = el('text', { x: x + 65, y: y + 15, 'text-anchor': 'middle', 'font-size': 10.5, class: isPositive ? 'gtext1' : 'gtext0' }, group);
-        text.textContent = terminalText;
+        plainText(group, { x: x + G.termX, y: y + G.termDy, size: G.termSize, text: terminalText }, { 'text-anchor': 'middle', class: isPositive ? 'gtext1' : 'gtext0' });
       }
-      el('line', { x1: x + 80, y1: y - 2, x2: x + 80, y2: y + height + 2, class: 'gdiv' }, group);
+      el('line', { x1: x + G.divX, y1: y - G.divPad, x2: x + G.divX, y2: y + G.h + G.divPad, class: 'gdiv' }, group);
       return group;
     };
 
-    const APEX = [546, 396];
-    [
-      {
-        ang: -6.5, x0: 48, y0: -14,
-        subs: [
-          { offset: -9, turns: [{ terminal: null }, { terminal: '+1', positive: true }] },
-          { offset: 11, turns: [{ terminal: '+0', positive: false }] }
-        ]
-      },
-      {
-        ang: 6.5, x0: 48, y0: 4,
-        subs: [
-          { offset: -9, turns: [{ terminal: null }, { terminal: '+0', positive: false }] },
-          { offset: 11, turns: [{ terminal: '+0', positive: false }] }
-        ]
-      }
-    ].forEach((stemConfig, stemIdx) => {
-      const wrapper = el('g', { transform: 'translate(' + APEX[0] + ',' + APEX[1] + ') rotate(' + stemConfig.ang + ')' }, layers.ghosts);
+    const STEM_TURNS = [
+      [[{ terminal: null }, { terminal: '+1', positive: true }], [{ terminal: '+0', positive: false }]],
+      [[{ terminal: null }, { terminal: '+0', positive: false }], [{ terminal: '+0', positive: false }]]
+    ];
+    G.stems.forEach((stemConfig, stemIdx) => {
+      const wrapper = el('g', { transform: 'translate(' + G.apex[0] + ',' + G.apex[1] + ') rotate(' + stemConfig.ang + ')' }, layers.ghosts);
       const stemTurn = makeGhostTurn(wrapper, stemConfig.x0, stemConfig.y0, null, false);
       ghostTurns.push({ el: stemTurn, depth: 0, branch: stemIdx });
-      stemConfig.subs.forEach((sub, subIdx) => {
-        sub.turns.forEach((turn, depthIdx) => {
+      STEM_TURNS[stemIdx].forEach((turns, subIdx) => {
+        turns.forEach((turn, depthIdx) => {
           const turnGroup = makeGhostTurn(
             wrapper,
-            stemConfig.x0 + 92 * (depthIdx + 1),
-            stemConfig.y0 + sub.offset,
+            stemConfig.x0 + G.pitch * (depthIdx + 1),
+            stemConfig.y0 + stemConfig.subs[subIdx],
             turn.terminal,
             turn.positive
           );
@@ -652,7 +730,7 @@
 
       /* Piece 5 (5.15..6.5s): Immediate orange fan-out from Q^\pi (stays visible once assembled) */
       const fanOut = easeOut(seg(t, HIT_TIME, HIT_TIME + 0.55));
-      const clipW = Math.round(530 * easeOut(seg(t, HIT_TIME, HIT_TIME + 0.8)));
+      const clipW = Math.round(L.clip.width * easeOut(seg(t, HIT_TIME, HIT_TIME + 0.8)));
       if (coneClipRect._w !== clipW) {
         coneClipRect._w = clipW;
         coneClipRect.setAttribute('width', clipW);
@@ -693,7 +771,10 @@
     } else {
       playWhenVisible(svg, render, DURATION);
     }
-  }
+  };
+
+  initOverview(document.getElementById('fig'), OV_DESKTOP);
+  initOverview(document.getElementById('fig-m'), OV_PHONE);
 
   /* ------------------------------------------------------------------------
    * Animated Policy Iteration Convergence Diagrams (#sb-pi-fig & #iterpo-pi-fig)
@@ -825,6 +906,8 @@
 
   initPiConvergence('sb-pi-fig', 'sb');
   initPiConvergence('iterpo-pi-fig', 'ipi');
+  initPiConvergence('sb-pi-fig-m', 'sbm');
+  initPiConvergence('iterpo-pi-fig-m', 'ipim');
 
   /* If MathJax already completed startup before script.js ran, render SVG math now */
   if (window.MathJax?.startup?.promise) {
